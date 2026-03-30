@@ -10,7 +10,7 @@
 		"prepare": "npx -p node@22 node node_modules/@sveltejs/kit/svelte-kit.js sync || echo ''",
 		"check": "npx -p node@22 node node_modules/@sveltejs/kit/svelte-kit.js sync && npx -p node@22 node node_modules/svelte-check/bin/svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "npx -p node@22 node node_modules/@sveltejs/kit/svelte-kit.js sync && npx -p node@22 node node_modules/svelte-check/bin/svelte-check --tsconfig ./tsconfig.json --watch",
-		"test:unit": "vitest",
+		"test:unit": "npx -p node@22 node node_modules/vitest/vitest.mjs",
 		"test": "npm run test:unit -- --run"
 	},
 	"devDependencies": {
@@ -35,5 +35,8 @@
 		"vite": "^7.3.1",
 		"vitest": "^4.1.0",
 		"vitest-browser-svelte": "^2.0.2"
+	},
+	"dependencies": {
+		"pocketbase": "^0.26.8"
 	}
 }

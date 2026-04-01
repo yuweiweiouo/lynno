@@ -1,6 +1,11 @@
 @import 'tailwindcss';
 @import "tw-animate-css";
 @import "@fontsource-variable/inter";
+@import "flowbite/src/themes/default";
+
+@plugin "flowbite/plugin";
+@source "../../node_modules/flowbite";
+@source "../../node_modules/flowbite-svelte";
 
 @custom-variant dark (&:is(.dark *));
 

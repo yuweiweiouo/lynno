@@ -59,6 +59,39 @@ describe('vendors page', () => {
 		await expect.element(page.getByRole('cell', { name: 'Acme' })).toBeVisible();
 	});
 
+	it('uses the shared page and card layout hooks', async () => {
+		await render(VendorsPage);
+
+		expect(document.querySelector('.page-stack')).not.toBeNull();
+		expect(document.querySelectorAll('.section-card')).toHaveLength(2);
+		expect(document.querySelectorAll('.section-card-header')).toHaveLength(2);
+		expect(document.querySelectorAll('.section-card-body')).toHaveLength(2);
+	});
+
+	it('uses shared field and table styling hooks', async () => {
+		await render(VendorsPage);
+
+		const vendorInput = document.getElementById('vendor-name') as HTMLInputElement | null;
+		const createButton = Array.from(document.querySelectorAll('button')).find(
+			(button) => button.textContent?.trim() === '新增廠商'
+		) as HTMLButtonElement | undefined;
+
+		expect(vendorInput?.closest('.field-stack')).not.toBeNull();
+		expect(createButton?.closest('.field-stack')).not.toBeNull();
+		expect(document.querySelector('.table-surface')).not.toBeNull();
+		expect(document.querySelector('.table-head-surface')).not.toBeNull();
+	});
+
+	it('disables browser autocomplete on the vendor form', async () => {
+		await render(VendorsPage);
+
+		const form = document.querySelector('form') as HTMLFormElement | null;
+		const vendorInput = document.getElementById('vendor-name') as HTMLInputElement | null;
+
+		expect(form?.getAttribute('autocomplete')).toBe('off');
+		expect(vendorInput?.getAttribute('autocomplete')).toBe('off');
+	});
+
 	it('creates a vendor and reloads the list', async () => {
 		createVendorMock.mockResolvedValue({ id: 'vendor-3' });
 		listVendorsMock.mockResolvedValueOnce(vendors).mockResolvedValueOnce([

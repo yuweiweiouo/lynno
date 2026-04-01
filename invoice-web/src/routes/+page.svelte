@@ -7,6 +7,7 @@
 		vendor_id?: string;
 		invoiceNumber: string;
 		invoicedAt: string;
+		paidAt: string;
 		price?: number;
 	};
 
@@ -49,17 +50,30 @@
 		message?: string;
 		status?: number;
 		data?: Record<string, RecordFieldError>;
+		response?: {
+			message?: string;
+			status?: number;
+			data?: Record<string, RecordFieldError>;
+		};
 	};
 
 	const FIELD_LABELS: Record<string, string> = {
 		vendor: '廠商',
 		invoiceNumber: '發票號碼',
 		price: '金額',
-		invoicedAt: '開立日期'
+		invoicedAt: '開立日期',
+		paidAt: '付款日期'
 	};
 
 	const pb = new PocketBase('/');
-	const DEFAULT_INVOICED_MONTH = '2026-03';
+
+	function getCurrentYearMonth() {
+		const now = new Date();
+		const year = now.getFullYear();
+		const month = String(now.getMonth() + 1).padStart(2, '0');
+
+		return `${year}-${month}`;
+	}
 
 	async function defaultCreateInvoice(payload: InvoicePayload) {
 		return pb.collection('invoice').create(payload);
@@ -83,15 +97,16 @@
 
 	let vendor = $state('');
 	let vendorId = $state('');
-	let vendorSearch = $state('');
 	let isVendorMenuOpen = $state(false);
 	let invoiceNumber = $state('');
 	let price = $state('');
 	let invoicedAt = $state('');
+	let paidAt = $state('');
 
 	let vendorError = $state('');
 	let invoiceNumberError = $state('');
 	let invoicedAtError = $state('');
+	let paidAtError = $state('');
 	let submitStatus = $state('');
 	let isSubmitting = $state(false);
 
@@ -101,7 +116,8 @@
 	let isLoadingInvoices = $state(true);
 	let keyword = $state('');
 	let vendorFilter = $state('全部');
-	let invoicedMonth = $state(DEFAULT_INVOICED_MONTH);
+	let invoicedMonth = $state(getCurrentYearMonth());
+	let paidMonth = $state('');
 	let createdMonth = $state('');
 	let sortOption = $state<SortOption>('created-desc');
 	let selectedInvoiceIds = $state<string[]>([]);
@@ -110,15 +126,17 @@
 		vendorError = vendor.trim() ? '' : '廠商為必填';
 		invoiceNumberError = invoiceNumber.trim() ? '' : '發票號碼為必填';
 		invoicedAtError = invoicedAt.trim() ? '' : '開立日期為必填';
+		paidAtError = paidAt.trim() ? '' : '付款日期為必填';
 
-		return !vendorError && !invoiceNumberError && !invoicedAtError;
+		return !vendorError && !invoiceNumberError && !invoicedAtError && !paidAtError;
 	}
 
 	function buildPayload(): InvoicePayload {
 		const payload: InvoicePayload = {
 			vendor: vendor.trim(),
 			invoiceNumber: invoiceNumber.trim(),
-			invoicedAt
+			invoicedAt,
+			paidAt
 		};
 
 		if (vendorId) {
@@ -135,14 +153,15 @@
 	function resetForm() {
 		vendor = '';
 		vendorId = '';
-		vendorSearch = '';
 		isVendorMenuOpen = false;
 		invoiceNumber = '';
 		price = '';
 		invoicedAt = '';
+		paidAt = '';
 		vendorError = '';
 		invoiceNumberError = '';
 		invoicedAtError = '';
+		paidAtError = '';
 	}
 
 	async function loadInvoices() {
@@ -190,13 +209,19 @@
 	}
 
 	function updateVendor(event: Event) {
-		vendorSearch = (event.currentTarget as HTMLInputElement).value;
+		const nextVendor = (event.currentTarget as HTMLInputElement).value;
+		const selectedVendorName = vendors.find((option) => option.id === vendorId)?.name ?? '';
+
+		vendor = nextVendor;
+
+		if (nextVendor !== selectedVendorName) {
+			vendorId = '';
+		}
 	}
 
 	function selectVendor(option: VendorRecord) {
 		vendor = option.name;
 		vendorId = option.id;
-		vendorSearch = option.name;
 		isVendorMenuOpen = false;
 	}
 
@@ -222,6 +247,10 @@
 		invoicedAt = (event.currentTarget as HTMLInputElement).value;
 	}
 
+	function updatePaidAt(event: Event) {
+		paidAt = (event.currentTarget as HTMLInputElement).value;
+	}
+
 	function updateKeyword(event: Event) {
 		keyword = (event.currentTarget as HTMLInputElement).value;
 	}
@@ -232,6 +261,10 @@
 
 	function updateInvoicedMonth(event: Event) {
 		invoicedMonth = (event.currentTarget as HTMLInputElement).value;
+	}
+
+	function updatePaidMonth(event: Event) {
+		paidMonth = (event.currentTarget as HTMLInputElement).value;
 	}
 
 	function updateCreatedMonth(event: Event) {
@@ -268,10 +301,24 @@
 	function formatErrorMessage(error: unknown) {
 		if (error && typeof error === 'object') {
 			const recordError = error as RecordErrorResponse;
-			const fieldEntries = Object.entries(recordError.data ?? {}).filter(([, value]) => value?.message);
+			const responseData =
+				recordError.response?.data ??
+				(recordError.data && 'invoiceNumber' in recordError.data ? recordError.data : undefined) ??
+				recordError.data;
+			const responseMessage = recordError.response?.message;
+
+			if (responseData?.invoiceNumber?.code === 'validation_not_unique') {
+				return '發票重覆，請勿重複輸入';
+			}
+
+			const fieldEntries = Object.entries(responseData ?? {}).filter(([, value]) => value?.message);
 
 			if (fieldEntries.length > 0) {
 				return fieldEntries.map(([field, value]) => `${FIELD_LABELS[field] ?? field}: ${value.message}`).join(' | ');
+			}
+
+			if (typeof responseMessage === 'string' && responseMessage.trim()) {
+				return responseMessage;
 			}
 
 			if (typeof recordError.message === 'string' && recordError.message.trim()) {
@@ -289,7 +336,8 @@
 	function resetFilters() {
 		keyword = '';
 		vendorFilter = '全部';
-		invoicedMonth = DEFAULT_INVOICED_MONTH;
+		invoicedMonth = getCurrentYearMonth();
+		paidMonth = '';
 		createdMonth = '';
 	}
 
@@ -322,7 +370,7 @@
 	const vendorOptions = $derived(['全部', ...vendors.map((option) => option.name)]);
 
 	const filteredVendorChoices = $derived(
-		vendors.filter((option) => (option.name ?? '').toLowerCase().includes(vendorSearch.trim().toLowerCase()))
+		vendors.filter((option) => (option.name ?? '').toLowerCase().includes(vendor.trim().toLowerCase()))
 	);
 
 	const filteredInvoices = $derived.by(() => {
@@ -336,9 +384,10 @@
 			const invoiceVendorName = invoice.vendor || vendors.find((option) => option.id === invoice.vendor_id)?.name || '';
 			const matchesVendor = vendorFilter === '全部' || invoiceVendorName === vendorFilter;
 			const matchesInvoicedMonth = !invoicedMonth || getYearMonth(invoice.invoicedAt) === invoicedMonth;
+			const matchesPaidMonth = !paidMonth || getYearMonth(invoice.paidAt) === paidMonth;
 			const matchesCreatedMonth = !createdMonth || getYearMonth(invoice.created) === createdMonth;
 
-			return matchesKeyword && matchesVendor && matchesInvoicedMonth && matchesCreatedMonth;
+			return matchesKeyword && matchesVendor && matchesInvoicedMonth && matchesPaidMonth && matchesCreatedMonth;
 		});
 
 		return result.sort((left, right) => {
@@ -368,6 +417,10 @@
 		return value.replace('T', ' ').slice(0, 16);
 	}
 
+	function formatDateOnly(value?: string) {
+		return value ? value.slice(0, 10) : '-';
+	}
+
 	loadInvoices();
 	loadVendors();
 </script>
@@ -376,153 +429,209 @@
 	<title>建立發票</title>
 </svelte:head>
 
-<div class="min-h-screen bg-[#fffaf4] px-4 py-8 text-slate-700 md:px-6 md:py-10">
-	<div class="mx-auto flex w-full max-w-7xl flex-col gap-6">
-		<Card size="xl" class="!max-w-none w-full border-[#f3e6d8] bg-[#fffdf9] shadow-[0_16px_40px_rgba(212,178,146,0.12)]">
-			<div class="space-y-2 px-6 pt-6">
+
+<div class="page-stack">
+		<Card size="xl" class="section-card">
+			<div class="section-card-header">
 				<h1>
-					<div class="text-3xl font-semibold tracking-tight text-[#6f4e37]">建立發票</div>
+					<div class="section-title">建立發票</div>
 				</h1>
-				<div class="text-[#9a7b65]"></div>
 			</div>
-			<div class="px-6 pb-6 pt-2">
-				<form class="space-y-4" onsubmit={handleSubmit}>
-					<div class="grid gap-4 xl:grid-cols-[minmax(12rem,1.4fr)_minmax(10rem,1fr)_minmax(8rem,0.8fr)_minmax(10rem,1fr)_auto] xl:items-start">
-						<div class="grid min-w-0 grid-rows-[20px_auto_minmax(20px,auto)] gap-2">
-							<div class="flex h-5 items-center">
+			<div class="section-card-body">
+				<form autocomplete="off" class="space-y-4" onsubmit={handleSubmit}>
+					<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+						<div class="field-stack">
+							<div class="field-label-row">
 								<Label for="vendor">廠商</Label>
 							</div>
-							<div class="relative">
-								<Input class="!w-full border-[#eddcc9] bg-[#fffaf5] shadow-none" id="vendor" onblur={closeVendorMenu} onfocus={openVendorMenu} value={vendorSearch} oninput={updateVendor} />
+							<div class="field-control-row relative">
+								<Input autocomplete="off" bind:value={vendor} class="input-surface !w-full" id="vendor" onblur={closeVendorMenu} onfocus={openVendorMenu} oninput={updateVendor} />
 								{#if isVendorMenuOpen && filteredVendorChoices.length > 0}
-									<div class="absolute left-0 top-[calc(100%+0.5rem)] z-20 max-h-48 w-full overflow-y-auto rounded-2xl border border-[#f0dfcf] bg-white p-2 shadow-lg">
+									<div id="vendor-menu" class="absolute left-0 top-[calc(100%+0.5rem)] z-50 max-h-48 w-full overflow-y-auto rounded-sm border p-2 shadow-lg" style={`border-color: var(--app-border); background: rgba(255,255,255,0.98); box-shadow: var(--app-shadow);`}>
 										{#each filteredVendorChoices as option}
-											<button class="block w-full rounded-xl px-3 py-2 text-left text-sm text-[#6f4e37] hover:bg-[#fff7ef]" onclick={() => selectVendor(option)} type="button">
+											<button class="block w-full rounded-xl px-3 py-2 text-left text-sm transition-colors" style={`color: var(--app-text);`} onmousedown={(event) => {
+												event.preventDefault();
+												selectVendor(option);
+											}} onclick={() => selectVendor(option)} onmouseover={(event) => {
+												(event.currentTarget as HTMLButtonElement).style.backgroundColor = 'rgba(143, 211, 255, 0.16)';
+											}} onfocus={(event) => {
+												(event.currentTarget as HTMLButtonElement).style.backgroundColor = 'rgba(143, 211, 255, 0.16)';
+											}} onmouseout={(event) => {
+												(event.currentTarget as HTMLButtonElement).style.backgroundColor = 'transparent';
+											}} onblur={(event) => {
+												(event.currentTarget as HTMLButtonElement).style.backgroundColor = 'transparent';
+											}} type="button">
 												{option.name}
 											</button>
 										{/each}
 									</div>
 								{/if}
 							</div>
-							<div class="pt-1">
+							<div class="field-helper-row">
 								{#if vendorError}
 									<p class="text-sm text-red-600">{vendorError}</p>
 								{/if}
 							</div>
 						</div>
 
-						<div class="grid min-w-0 grid-rows-[20px_42px_minmax(20px,auto)] gap-2">
-							<div class="flex h-5 items-center">
+						<div class="field-stack">
+							<div class="field-label-row">
 								<Label for="invoice-number">發票號碼</Label>
 							</div>
-							<Input class="!w-full border-[#eddcc9] bg-[#fffaf5] shadow-none" id="invoice-number" value={invoiceNumber} oninput={updateInvoiceNumber} />
-							<div class="pt-1">
+							<div class="field-control-row">
+								<Input autocomplete="off" class="input-surface !w-full" id="invoice-number" value={invoiceNumber} oninput={updateInvoiceNumber} />
+							</div>
+							<div class="field-helper-row">
 								{#if invoiceNumberError}
 									<p class="text-sm text-red-600">{invoiceNumberError}</p>
 								{/if}
 							</div>
 						</div>
 
-						<div class="grid min-w-0 grid-rows-[20px_42px_minmax(20px,auto)] gap-2">
-							<div class="flex h-5 items-center">
+						<div class="field-stack">
+							<div class="field-label-row">
 								<Label for="price">金額</Label>
 							</div>
-							<Input class="!w-full border-[#eddcc9] bg-[#fffaf5] shadow-none" id="price" value={price} oninput={updatePrice} inputmode="numeric" type="number" />
-							<div class="pt-1"></div>
+							<div class="field-control-row">
+								<Input class="input-surface !w-full" id="price" value={price} oninput={updatePrice} inputmode="numeric" type="number" />
+							</div>
+							<div class="field-helper-row"></div>
 						</div>
 
-						<div class="grid min-w-0 grid-rows-[20px_42px_minmax(20px,auto)] gap-2">
-							<div class="flex h-5 items-center">
+						<div class="field-stack">
+							<div class="field-label-row">
 								<Label for="invoice-date">開立日期</Label>
 							</div>
-							<Input class="!w-full border-[#eddcc9] bg-[#fffaf5] shadow-none" id="invoice-date" value={invoicedAt} oninput={updateInvoicedAt} type="date" />
-							<div class="pt-1">
+							<div class="field-control-row">
+								<Input class="input-surface !w-full" id="invoice-date" value={invoicedAt} oninput={updateInvoicedAt} type="date" />
+							</div>
+							<div class="field-helper-row">
 								{#if invoicedAtError}
 									<p class="text-sm text-red-600">{invoicedAtError}</p>
 								{/if}
 							</div>
 						</div>
 
-						<div class="grid min-w-0 grid-rows-[20px_42px_minmax(20px,auto)] gap-2 xl:self-start">
-							<div aria-hidden="true" class="flex h-5 items-center text-sm leading-none font-medium text-transparent select-none">建立發票</div>
-							<div class="flex h-[42px] items-stretch">
-								<Button class="!h-full !w-full rounded-full !bg-[#f4b183] !text-[#5f3b23] shadow-none hover:!bg-[#eea470] xl:!w-auto" disabled={isSubmitting} pill size="md" type="submit">建立發票</Button>
+						<div class="field-stack">
+							<div class="field-label-row">
+								<Label for="paid-at">付款日期</Label>
 							</div>
-							<div class="pt-1"></div>
+							<div class="field-control-row">
+								<Input class="input-surface !w-full" id="paid-at" value={paidAt} oninput={updatePaidAt} type="date" />
+							</div>
+							<div class="field-helper-row">
+								{#if paidAtError}
+									<p class="text-sm text-red-600">{paidAtError}</p>
+								{/if}
+							</div>
 						</div>
 					</div>
 
+					<div class="action-row">
+						<Button class="primary-action !w-full rounded-full md:!w-auto" disabled={isSubmitting} pill size="md" type="submit">建立發票</Button>
+					</div>
+
 					{#if submitStatus}
-						<p class="border-t border-[#f3e6d8] pt-4 text-sm text-[#8a6b55]">{submitStatus}</p>
+						<p class="status-message">{submitStatus}</p>
 					{/if}
 				</form>
 			</div>
 		</Card>
 
-		<Card size="xl" class="!max-w-none w-full border-[#f3e6d8] bg-[#fffdf9] shadow-[0_16px_40px_rgba(212,178,146,0.12)]">
-			<div class="space-y-2 px-6 pt-6">
+		<Card size="xl" class="section-card">
+			<div class="section-card-header">
 				<h2>
-					<div class="text-2xl font-semibold tracking-tight text-[#6f4e37]">發票列表</div>
+					<div class="section-title-secondary">發票列表</div>
 				</h2>
-				<div class="text-[#9a7b65]"></div>
 			</div>
-			<div class="space-y-4 px-6 pb-6 pt-2">
-				<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(14rem,1.6fr)_220px_180px_180px_auto] xl:items-end">
-					<div class="space-y-2 xl:min-w-0">
-						<Label for="keyword">搜尋</Label>
-						<Input class="!w-full border-[#eddcc9] bg-[#fffaf5] shadow-none" id="keyword" value={keyword} oninput={updateKeyword} />
+			<div class="section-card-body">
+				<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+					<div class="field-stack xl:min-w-0">
+						<div class="field-label-row">
+							<Label for="keyword">搜尋</Label>
+						</div>
+						<div class="field-control-row">
+							<Input autocomplete="off" class="input-surface !w-full" id="keyword" value={keyword} oninput={updateKeyword} />
+						</div>
+						<div class="field-helper-row"></div>
 					</div>
 
-					<div class="space-y-2">
-						<Label for="vendor-filter">廠商篩選</Label>
-						<Select
-							id="vendor-filter"
-							class="!w-full border-[#eddcc9] bg-[#fffaf5]"
-							onchange={updateVendorFilter}
-							placeholder=""
-							value={vendorFilter}
-						>
-							{#each vendorOptions as option}
-								<option value={option}>{option}</option>
-							{/each}
-						</Select>
+					<div class="field-stack">
+						<div class="field-label-row">
+							<Label for="vendor-filter">廠商篩選</Label>
+						</div>
+						<div class="field-control-row">
+							<Select
+								id="vendor-filter"
+								class="select-surface !w-full"
+								onchange={updateVendorFilter}
+								placeholder=""
+								value={vendorFilter}
+							>
+								{#each vendorOptions as option}
+									<option value={option}>{option}</option>
+								{/each}
+							</Select>
+						</div>
+						<div class="field-helper-row"></div>
 					</div>
 
-					<div class="space-y-2">
-						<Label for="invoiced-month">開立月份</Label>
-						<Input class="!w-full border-[#eddcc9] bg-[#fffaf5] shadow-none" id="invoiced-month" type="month" value={invoicedMonth} oninput={updateInvoicedMonth} />
+					<div class="field-stack">
+						<div class="field-label-row">
+							<Label for="invoiced-month">開立月份</Label>
+						</div>
+						<div class="field-control-row">
+							<Input class="input-surface !w-full" id="invoiced-month" type="month" value={invoicedMonth} oninput={updateInvoicedMonth} />
+						</div>
+						<div class="field-helper-row"></div>
 					</div>
 
-					<div class="space-y-2">
-						<Label for="created-month">建立月份</Label>
-						<Input class="!w-full border-[#eddcc9] bg-[#fffaf5] shadow-none" id="created-month" type="month" value={createdMonth} oninput={updateCreatedMonth} />
+					<div class="field-stack">
+						<div class="field-label-row">
+							<Label for="created-month">建立月份</Label>
+						</div>
+						<div class="field-control-row">
+							<Input class="input-surface !w-full" id="created-month" type="month" value={createdMonth} oninput={updateCreatedMonth} />
+						</div>
+						<div class="field-helper-row"></div>
 					</div>
 
-					<div class="space-y-2 xl:self-end">
-						<Button class="!w-full rounded-full border border-[#e7d2bd] bg-white !text-[#8c6d57] shadow-none hover:bg-[#fff7ef] xl:!w-auto" color="light" pill size="md" onclick={resetFilters} type="button">
-							重設篩選
-						</Button>
+					<div class="field-stack">
+						<div class="field-label-row">
+							<Label for="paid-month">付款月份</Label>
+						</div>
+						<div class="field-control-row">
+							<Input class="input-surface !w-full" id="paid-month" type="month" value={paidMonth} oninput={updatePaidMonth} />
+						</div>
+						<div class="field-helper-row"></div>
 					</div>
+
 				</div>
 
-					<div class="flex items-center justify-between gap-4">
-						<div class="text-sm text-[#a0826c]">共 {filteredInvoices.length} 筆資料</div>
+				<div class="action-row">
+					<Button class="secondary-action !w-full rounded-full md:!w-auto" color="light" pill size="md" onclick={resetFilters} type="button">
+						重設篩選
+					</Button>
+				</div>
+
+					<div class="list-toolbar">
+						<div class="list-summary">共 {filteredInvoices.length} 筆資料</div>
 						{#if selectedInvoiceIds.length > 0}
-							<Button class="rounded-full shadow-none" color="red" pill size="md" onclick={deleteSelectedInvoices} type="button">
+							<Button class="danger-action rounded-full" color="red" pill size="md" onclick={deleteSelectedInvoices} type="button">
 								刪除 {selectedInvoiceIds.length} 筆
 							</Button>
 						{/if}
 					</div>
 
 				{#if isLoadingInvoices}
-					<p class="text-sm text-[#a0826c]">讀取發票中...</p>
+					<p class="section-note">讀取發票中...</p>
 				{:else if listError}
 					<p class="text-sm text-red-600">{listError}</p>
 				{:else if filteredInvoices.length === 0}
-					<p class="text-sm text-[#a0826c]">目前沒有符合條件的發票資料。</p>
+					<p class="section-note">目前沒有符合條件的發票資料。</p>
 				{:else}
-					<Table class="overflow-hidden rounded-2xl border border-[#f0dfcf] bg-[#fffaf5]" striped hoverable>
-						<TableHead class="bg-[#f9efe3] text-left text-[#7b5c47]">
+					<Table class="table-surface overflow-hidden rounded-sm border" striped hoverable>
+						<TableHead class="table-head-surface text-left">
 							<TableHeadCell></TableHeadCell>
 							<TableHeadCell>廠商</TableHeadCell>
 							<TableHeadCell>發票號碼</TableHeadCell>
@@ -533,13 +642,14 @@
 								</button>
 							</TableHeadCell>
 							<TableHeadCell>
-								<button aria-label="開立日期排序" class="inline-flex items-center gap-1" type="button" onclick={() => toggleSort('date-desc')}>
+								<button aria-label="依開立日期排序" class="inline-flex items-center gap-1" type="button" onclick={() => toggleSort('date-desc')}>
 									<span>開立日期</span>
 									<span aria-hidden="true">{dateSortDirection === 'asc' ? '↑' : dateSortDirection === 'desc' ? '↓' : '↕'}</span>
 								</button>
 							</TableHeadCell>
+							<TableHeadCell>付款日期</TableHeadCell>
 							<TableHeadCell>
-								<button aria-label="建立時間排序" class="inline-flex items-center gap-1" type="button" onclick={() => toggleSort('created-desc')}>
+								<button aria-label="依建立時間排序" class="inline-flex items-center gap-1" type="button" onclick={() => toggleSort('created-desc')}>
 									<span>建立時間</span>
 									<span aria-hidden="true">{createdSortDirection === 'asc' ? '↑' : createdSortDirection === 'desc' ? '↓' : '↕'}</span>
 								</button>
@@ -547,14 +657,15 @@
 						</TableHead>
 						<TableBody>
 							{#each filteredInvoices as invoice}
-								<TableBodyRow class="bg-[#fffdf9]">
+								<TableBodyRow class="table-row-surface">
 									<TableBodyCell>
-										<Checkbox aria-label={`選取 ${invoice.id}`} checked={selectedInvoiceIds.includes(invoice.id)} class="text-[#d98853] focus:ring-[#f4b183]" onchange={(event) => toggleInvoiceSelection(invoice.id, (event.currentTarget as HTMLInputElement).checked)} />
+										<Checkbox aria-label={`選取 ${invoice.id}`} checked={selectedInvoiceIds.includes(invoice.id)} class="checkbox-accent" onchange={(event) => toggleInvoiceSelection(invoice.id, (event.currentTarget as HTMLInputElement).checked)} />
 									</TableBodyCell>
 								<TableBodyCell>{invoice.vendor || vendors.find((option) => option.id === invoice.vendor_id)?.name || '-'}</TableBodyCell>
 									<TableBodyCell>{invoice.invoiceNumber}</TableBodyCell>
 									<TableBodyCell>{invoice.price ?? '-'}</TableBodyCell>
-									<TableBodyCell>{invoice.invoicedAt}</TableBodyCell>
+									<TableBodyCell>{formatDateOnly(invoice.invoicedAt)}</TableBodyCell>
+									<TableBodyCell>{formatDateOnly(invoice.paidAt)}</TableBodyCell>
 									<TableBodyCell>{formatCreatedAt(invoice.created)}</TableBodyCell>
 								</TableBodyRow>
 							{/each}
@@ -563,5 +674,4 @@
 				{/if}
 			</div>
 		</Card>
-	</div>
 </div>

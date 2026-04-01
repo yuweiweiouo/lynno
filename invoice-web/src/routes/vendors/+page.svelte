@@ -80,53 +80,64 @@
 	<title>廠商管理</title>
 </svelte:head>
 
-<div class="space-y-6">
-	<Card size="xl" class="!max-w-none w-full border-[#f3e6d8] bg-[#fffdf9] shadow-[0_16px_40px_rgba(212,178,146,0.12)]">
-		<div class="space-y-2 px-6 pt-6">
-			<h1><div class="text-3xl font-semibold tracking-tight text-[#6f4e37]">廠商管理</div></h1>
+<div class="page-stack">
+	<Card size="xl" class="section-card">
+		<div class="section-card-header">
+			<h1><div class="section-title">廠商管理</div></h1>
 		</div>
-		<div class="px-6 pb-6 pt-2">
-			<form class="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end" onsubmit={createVendor}>
-				<div class="space-y-2">
-					<Label for="vendor-name">廠商名稱</Label>
-					<Input id="vendor-name" bind:value={name} />
+		<div class="section-card-body">
+			<form autocomplete="off" class="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end" onsubmit={createVendor}>
+				<div class="field-stack">
+					<div class="field-label-row">
+						<Label for="vendor-name">廠商名稱</Label>
+					</div>
+					<div class="field-control-row">
+						<Input autocomplete="off" class="input-surface !w-full" id="vendor-name" bind:value={name} />
+					</div>
+					<div class="field-helper-row"></div>
 				</div>
-				<Button pill size="md" type="submit">新增廠商</Button>
+				<div class="field-stack">
+					<div aria-hidden="true" class="field-label-row field-action-label">新增廠商</div>
+					<div class="field-control-row">
+						<Button class="primary-action !h-full !w-full rounded-full md:!w-auto" pill size="md" type="submit">新增廠商</Button>
+					</div>
+					<div class="field-helper-row"></div>
+				</div>
 			</form>
 			{#if status}
-				<p class="pt-4 text-sm text-[#8a6b55]">{status}</p>
+				<p class="status-message">{status}</p>
 			{/if}
 		</div>
 	</Card>
 
-	<Card size="xl" class="!max-w-none w-full border-[#f3e6d8] bg-[#fffdf9] shadow-[0_16px_40px_rgba(212,178,146,0.12)]">
-		<div class="space-y-2 px-6 pt-6">
-			<h2><div class="text-2xl font-semibold tracking-tight text-[#6f4e37]">廠商列表</div></h2>
+	<Card size="xl" class="section-card">
+		<div class="section-card-header">
+			<h2><div class="section-title-secondary">廠商列表</div></h2>
 		</div>
-		<div class="space-y-4 px-6 pb-6 pt-2">
-			<div class="flex items-center justify-between gap-4">
-				<div class="text-sm text-[#a0826c]">共 {vendors.length} 筆資料</div>
+		<div class="section-card-body">
+			<div class="list-toolbar">
+				<div class="list-summary">共 {vendors.length} 筆資料</div>
 				{#if selectedIds.length > 0}
-					<Button color="red" pill size="md" onclick={deleteSelectedVendors} type="button">刪除 {selectedIds.length} 筆</Button>
+					<Button class="danger-action rounded-full" color="red" pill size="md" onclick={deleteSelectedVendors} type="button">刪除 {selectedIds.length} 筆</Button>
 				{/if}
 			</div>
 
 			{#if isLoading}
-				<p class="text-sm text-[#a0826c]">讀取廠商中...</p>
+				<p class="section-note">讀取廠商中...</p>
 			{:else if vendors.length === 0}
-				<p class="text-sm text-[#a0826c]">目前沒有廠商資料。</p>
+				<p class="section-note">目前沒有廠商資料。</p>
 			{:else}
-				<Table class="overflow-hidden rounded-2xl border border-[#f0dfcf] bg-[#fffaf5]" striped hoverable>
-					<TableHead class="bg-[#f9efe3] text-left text-[#7b5c47]">
+				<Table class="table-surface overflow-hidden rounded-sm border" striped hoverable>
+					<TableHead class="table-head-surface text-left">
 						<TableHeadCell></TableHeadCell>
 						<TableHeadCell>廠商名稱</TableHeadCell>
 						<TableHeadCell>建立時間</TableHeadCell>
 					</TableHead>
 					<TableBody>
 						{#each vendors as vendor}
-							<TableBodyRow class="bg-[#fffdf9]">
+							<TableBodyRow class="table-row-surface">
 								<TableBodyCell>
-									<Checkbox aria-label={`選取 ${vendor.id}`} checked={selectedIds.includes(vendor.id)} onchange={(event) => toggleVendorSelection(vendor.id, (event.currentTarget as HTMLInputElement).checked)} />
+									<Checkbox aria-label={`選取 ${vendor.id}`} checked={selectedIds.includes(vendor.id)} class="checkbox-accent" onchange={(event) => toggleVendorSelection(vendor.id, (event.currentTarget as HTMLInputElement).checked)} />
 								</TableBodyCell>
 								<TableBodyCell>{vendor.name}</TableBodyCell>
 								<TableBodyCell>{formatCreatedAt(vendor.created)}</TableBodyCell>

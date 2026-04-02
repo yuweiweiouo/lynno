@@ -1,9 +1,9 @@
 build:
 	cd invoice-web && npm run build
-	mkdir -p dist
-	cp -r pb_public dist/
-	cp -r pb_data dist/
-	cp entry.url dist/
-	cp *.bat dist/
-	cp pocketbase.exe dist/
-	zip -r output.zip dist/
+	mkdir -p output
+	cp -r pb_public output/
+	cp -r pb_data output/
+	cp entry.url output/
+	cp *.bat output/
+	cp pocketbase.exe output/
+	zip -r output.zip output/

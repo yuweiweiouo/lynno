@@ -9,6 +9,14 @@
 		{ href: '/', label: '發票管理' },
 		{ href: '/vendors', label: '廠商管理' }
 	];
+
+	function isActive(href: string, pathname: string) {
+		if (href === '/') {
+			return pathname === '/' || pathname.startsWith('/invoices/');
+		}
+
+		return pathname === href;
+	}
 </script>
 
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
@@ -21,7 +29,7 @@
 			<nav class="space-y-2">
 				{#each navItems as item}
 					<a
-						class={`app-nav-link ${page.url.pathname === item.href ? 'app-nav-link-active' : 'app-nav-link-idle'}`}
+						class={`app-nav-link ${isActive(item.href, page.url.pathname) ? 'app-nav-link-active' : 'app-nav-link-idle'}`}
 						href={item.href}
 					>
 						{item.label}

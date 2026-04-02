@@ -221,6 +221,10 @@
 		@apply space-y-1 px-5 pt-5 md:px-6 md:pt-6;
 	}
 
+	.section-header-with-actions {
+		@apply flex flex-col gap-3 md:flex-row md:items-center md:justify-between;
+	}
+
 	.section-card-body {
 		@apply space-y-4 px-5 pb-5 pt-3 md:px-6 md:pb-6;
 	}
@@ -313,6 +317,27 @@
 		background: rgba(143, 211, 255, 0.12) !important;
 	}
 
+	.primary-link {
+		@apply inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-150;
+		background: linear-gradient(135deg, var(--app-primary) 0%, #cceaff 100%);
+		color: var(--app-primary-ink);
+	}
+
+	.primary-link:hover {
+		background: linear-gradient(135deg, var(--app-primary-strong) 0%, #b5defb 100%);
+	}
+
+	.secondary-link {
+		@apply inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-150;
+		border: 1px solid var(--app-border-strong);
+		background: rgba(255, 255, 255, 0.96);
+		color: var(--app-text);
+	}
+
+	.secondary-link:hover {
+		background: rgba(143, 211, 255, 0.12);
+	}
+
 	.danger-action {
 		border: 1px solid #f2bfd1 !important;
 		background: #fff2f7 !important;
@@ -328,6 +353,43 @@
 		@apply border-t pt-4 text-sm;
 		border-color: var(--app-border);
 		color: var(--app-text-muted);
+	}
+
+	.toast-shell {
+		@apply fixed right-4 top-4 z-[100] w-full max-w-sm rounded-2xl border p-4 shadow-lg;
+		box-shadow: var(--app-shadow);
+	}
+
+	.toast-content {
+		@apply flex items-start gap-3;
+	}
+
+	.toast-message {
+		@apply min-w-0 flex-1 text-sm font-medium;
+	}
+
+	.toast-close {
+		@apply inline-flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none transition-colors;
+	}
+
+	.toast-success {
+		border-color: #b8e6c7;
+		background: #edfdf2;
+		color: #1f6b3f;
+	}
+
+	.toast-success .toast-close:hover {
+		background: rgba(31, 107, 63, 0.1);
+	}
+
+	.toast-error {
+		border-color: #f4b3c6;
+		background: #fff1f5;
+		color: #8f3959;
+	}
+
+	.toast-error .toast-close:hover {
+		background: rgba(143, 57, 89, 0.1);
 	}
 
 	.list-toolbar {

@@ -1,0 +1,108 @@
+<template>
+  <div class="card content-box invoice-form-card">
+    <div class="panel-card__header invoice-form-card__header">
+      <span>發票資料</span>
+      <RouterLink class="panel-card__link" to="/invoices">返回發票列表</RouterLink>
+    </div>
+    <el-form label-position="top" class="geeker-form" @submit.prevent="$emit('submit')">
+      <div class="form-grid geeker-form-grid">
+        <el-form-item label="廠商" :error="errors.vendor">
+          <el-autocomplete
+            :model-value="form.vendor"
+            :fetch-suggestions="queryVendorSuggestions"
+            value-key="name"
+            placeholder="輸入廠商名稱"
+            clearable
+            @select="handleVendorSelect"
+            @update:model-value="handleVendorInput"
+          />
+        </el-form-item>
+
+        <el-form-item label="發票號碼" :error="errors.invoiceNumber">
+          <el-input :model-value="form.invoiceNumber" clearable @update:model-value="handleInvoiceNumberInput" />
+        </el-form-item>
+
+        <el-form-item label="金額">
+          <el-input :model-value="form.price" clearable inputmode="numeric" @update:model-value="updateField('price', $event)" />
+        </el-form-item>
+
+        <el-form-item label="開立日期" :error="errors.invoicedAt">
+          <el-date-picker
+            :model-value="form.invoicedAt || null"
+            type="date"
+            value-format="YYYY-MM-DD"
+            placeholder="選擇開立日期"
+            @update:model-value="updateField('invoicedAt', $event ?? '')"
+          />
+        </el-form-item>
+
+        <el-form-item label="付款日期" :error="errors.paidAt">
+          <el-date-picker
+            :model-value="form.paidAt || null"
+            type="date"
+            value-format="YYYY-MM-DD"
+            placeholder="選擇付款日期"
+            @update:model-value="updateField('paidAt', $event ?? '')"
+          />
+        </el-form-item>
+      </div>
+
+      <div class="form-actions geeker-form-actions">
+        <el-button type="primary" :loading="submitting" native-type="submit">建立發票</el-button>
+      </div>
+    </el-form>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { RouterLink } from "vue-router";
+
+import type { InvoiceFormErrors, InvoiceFormState } from "@/typings/business/invoice";
+import type { VendorRecord } from "@/typings/business/vendor";
+import { filterVendorOptions, sanitizeInvoiceNumber } from "@/utils/business/invoice";
+
+const props = defineProps<{
+  form: InvoiceFormState;
+  errors: InvoiceFormErrors;
+  submitting: boolean;
+  vendors: VendorRecord[];
+}>();
+
+const emit = defineEmits<{
+  "update:form": [value: InvoiceFormState];
+  submit: [];
+}>();
+
+function updateField<Key extends keyof InvoiceFormState>(field: Key, value: InvoiceFormState[Key]) {
+  emit("update:form", {
+    ...props.form,
+    [field]: value
+  });
+}
+
+function handleVendorInput(value: string) {
+  const selectedVendor = props.vendors.find((vendor) => vendor.id === props.form.vendorId);
+
+  emit("update:form", {
+    ...props.form,
+    vendor: value,
+    vendorId: selectedVendor?.name === value ? props.form.vendorId : ""
+  });
+}
+
+function handleInvoiceNumberInput(value: string) {
+  updateField("invoiceNumber", sanitizeInvoiceNumber(value));
+}
+
+function handleVendorSelect(vendor: VendorRecord) {
+  emit("update:form", {
+    ...props.form,
+    vendor: vendor.name,
+    vendorId: vendor.id
+  });
+}
+
+function queryVendorSuggestions(keyword: string, callback: (vendors: VendorRecord[]) => void) {
+  callback(filterVendorOptions(props.vendors, keyword));
+}
+</script>

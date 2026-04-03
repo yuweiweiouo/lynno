@@ -18,4 +18,4 @@ package: build
 	cp -r scripts output/
 	cp pocketbase.exe output/
 	if [ -f 啟動.cmd ]; then cp 啟動.cmd output/; fi
-	zip -r output.zip output/
+	zip -r release.zip output/

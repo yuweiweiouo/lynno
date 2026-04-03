@@ -1,0 +1,98 @@
+name: Release Zip
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lynno/package-lock.json
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          current_version=$(node -p "require('./lynno/package.json').version")
+          previous_version=""
+
+          if git show HEAD^:lynno/package.json > /tmp/previous-package.json 2>/dev/null; then
+            previous_version=$(node -p "require('/tmp/previous-package.json').version")
+          fi
+
+          echo "current=$current_version" >> "$GITHUB_OUTPUT"
+          echo "previous=$previous_version" >> "$GITHUB_OUTPUT"
+
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" || "$current_version" != "$previous_version" ]]; then
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Skip when version did not change
+        if: steps.version.outputs.should_release != 'true'
+        shell: bash
+        run: |
+          echo "No version change detected in lynno/package.json. Skipping release packaging."
+
+      - name: Install frontend dependencies
+        if: steps.version.outputs.should_release == 'true'
+        working-directory: lynno
+        run: npm ci
+
+      - name: Run tests
+        if: steps.version.outputs.should_release == 'true'
+        working-directory: lynno
+        run: npm run test -- --run
+
+      - name: Run type check
+        if: steps.version.outputs.should_release == 'true'
+        working-directory: lynno
+        run: npm run type:check
+
+      - name: Build release package
+        if: steps.version.outputs.should_release == 'true'
+        shell: bash
+        run: |
+          rm -rf output release.zip output.zip
+          make package
+          mv output.zip release.zip
+
+      - name: Publish GitHub release
+        if: steps.version.outputs.should_release == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.current }}
+        shell: bash
+        run: |
+          tag="v$VERSION"
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" release.zip --clobber
+          else
+            gh release create "$tag" release.zip \
+              --target "${GITHUB_SHA}" \
+              --title "$tag" \
+              --generate-notes
+          fi

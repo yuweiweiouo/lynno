@@ -51,7 +51,7 @@ vi.mock('pocketbase', () => ({
 	}
 }));
 
-import InvoicePage from './+page.svelte';
+import InvoicePage from './invoices/+page.svelte';
 
 const invoices: InvoiceRecord[] = [
 	{
@@ -99,7 +99,7 @@ describe('invoice list page', () => {
 	it('renders invoice list as the primary page and links to the create page', async () => {
 		await render(InvoicePage);
 
-		await expect.element(page.getByRole('heading', { level: 1, name: '發票列表' })).toBeVisible();
+		await expect.element(page.getByRole('heading', { level: 1, name: '發票管理' })).toBeVisible();
 		await expect.element(page.getByRole('link', { name: '新增發票' })).toBeVisible();
 		expect(page.getByRole('link', { name: '新增發票' }).element().getAttribute('href')).toBe('/invoices/new');
 		await expect.element(page.getByRole('textbox', { name: '廠商' })).not.toBeInTheDocument();
@@ -115,21 +115,32 @@ describe('invoice list page', () => {
 		expect(headers[6]?.startsWith('建立時間')).toBe(true);
 	});
 
-	it('uses the shared shell and list layout hooks', async () => {
+	it('does not render leftover english marketing labels', async () => {
 		await render(InvoicePage);
 
-		expect(document.querySelector('.page-stack')).not.toBeNull();
-		expect(document.querySelectorAll('.section-card')).toHaveLength(1);
-		expect(document.querySelectorAll('.section-card-header')).toHaveLength(1);
-		expect(document.querySelectorAll('.section-card-body')).toHaveLength(1);
+		expect(document.body.textContent).not.toContain('Finance Dashboard');
+		expect(document.body.textContent).not.toContain('Invoice Workspace');
+		expect(document.body.textContent).not.toContain('Filters');
+		expect(document.body.textContent).not.toContain('Results');
+	});
+
+	it('uses the dashboard page and stacked workspace hooks', async () => {
+		await render(InvoicePage);
+
+		expect(document.querySelector('.dashboard-page')).not.toBeNull();
+		expect(document.querySelector('.stats-grid')).toBeNull();
+		expect(document.querySelector('.dashboard-stack')).not.toBeNull();
+		expect(document.querySelector('.dashboard-panel')).not.toBeNull();
+		expect(document.querySelector('.dashboard-table-card')).not.toBeNull();
 		expect(document.querySelector('.table-surface')).not.toBeNull();
 	});
 
-	it('uses the shared sky blue theme tokens', async () => {
+	it('uses the shared light admin theme tokens', async () => {
 		await render(InvoicePage);
 
-		expect(layoutCss).toContain('--app-primary: #8fd3ff');
-		expect(layoutCss).toContain('--app-primary-strong: #6dbdf2');
+		expect(layoutCss).toContain('--app-bg: #f5f7fb');
+		expect(layoutCss).toContain('--app-panel: #ffffff');
+		expect(layoutCss).toContain('--app-accent: #1a56db');
 	});
 
 	it('disables browser autocomplete and keeps scrollbar layout stable', async () => {
@@ -142,15 +153,15 @@ describe('invoice list page', () => {
 		expect(layoutCss).toContain('scrollbar-width: none');
 	});
 
-	it('aligns the sidebar shell with the shared white card surface', async () => {
+	it('defines dashboard shell hooks in shared CSS', async () => {
 		await render(InvoicePage);
 
-		expect(layoutCss).toContain('.app-sidebar');
-		expect(layoutCss).toContain('background: var(--app-card);');
-		expect(layoutCss).toContain('@apply shrink-0 rounded-sm border p-4 lg:w-60;');
+		expect(layoutCss).toContain('.dashboard-sidebar');
+		expect(layoutCss).toContain('.dashboard-topbar');
+		expect(layoutCss).toContain('.dashboard-mobile-toggle');
 	});
 
-	it('uses shared field layout hooks for filter controls', async () => {
+	it('uses dashboard filter bar hooks for filter controls', async () => {
 		await render(InvoicePage);
 
 		const searchInput = document.getElementById('keyword') as HTMLInputElement | null;
@@ -159,42 +170,61 @@ describe('invoice list page', () => {
 		) as HTMLButtonElement | undefined;
 
 		expect(searchInput?.closest('.field-stack')).not.toBeNull();
-		expect(resetButton?.closest('.action-row')).not.toBeNull();
+		expect(searchInput?.closest('.dashboard-filter-bar')).not.toBeNull();
+		expect(resetButton?.closest('.dashboard-panel-actions')).not.toBeNull();
 	});
 
-	it('defaults invoiced month filter to the current month instead of a hardcoded value', async () => {
+	it('renders the invoice page with horizontal filters above the table', async () => {
+		await render(InvoicePage);
+
+		expect(document.querySelector('.dashboard-stack')).not.toBeNull();
+		expect(document.querySelector('.dashboard-filter-bar')?.textContent).toContain('篩選條件');
+		expect(document.querySelector('.dashboard-table-card')?.textContent).toContain('發票清單');
+	});
+
+	it('defaults invoiced month from filter to the current month instead of a hardcoded value', async () => {
 		vi.setSystemTime(new Date('2026-04-18T10:00:00.000Z'));
 		await render(InvoicePage);
 
-		await expect.element(page.getByLabelText('開立月份')).toHaveValue('2026-04');
+		await expect.element(page.getByLabelText('開立從')).toHaveValue('2026-04');
+		await expect.element(page.getByLabelText('開立到')).toHaveValue('');
 	});
 
-	it('filters invoices by invoiced month and created month', async () => {
+	it('filters invoices by invoiced and created month ranges', async () => {
 		await render(InvoicePage);
 
-		const invoicedMonthInput = page.getByLabelText('開立月份');
-		const createdMonthInput = page.getByLabelText('建立月份');
+		const invoicedFromInput = page.getByLabelText('開立從');
+		const invoicedToInput = page.getByLabelText('開立到');
+		const createdFromInput = page.getByLabelText('建立從');
+		const createdToInput = page.getByLabelText('建立到');
 
-		await expect.element(invoicedMonthInput).toHaveAttribute('type', 'month');
-		await expect.element(createdMonthInput).toHaveAttribute('type', 'month');
-		await expect.element(invoicedMonthInput).toHaveValue('2026-03');
+		await expect.element(invoicedFromInput).toHaveAttribute('type', 'month');
+		await expect.element(invoicedToInput).toHaveAttribute('type', 'month');
+		await expect.element(createdFromInput).toHaveAttribute('type', 'month');
+		await expect.element(createdToInput).toHaveAttribute('type', 'month');
+		await expect.element(invoicedFromInput).toHaveValue('2026-03');
 
-		await createdMonthInput.fill('2026-03');
+		await createdFromInput.fill('2026-03');
+		await createdToInput.fill('2026-03');
 		await expect.element(page.getByRole('cell', { name: 'Acme' })).toBeVisible();
 		await expect.element(page.getByRole('cell', { name: 'Beta Co' })).toBeVisible();
 
-		await invoicedMonthInput.fill('2026-03');
+		await invoicedFromInput.fill('2026-03');
+		await invoicedToInput.fill('2026-03');
 		await expect.element(page.getByRole('cell', { name: 'Acme' })).toBeVisible();
 		await expect.element(page.getByRole('cell', { name: 'Beta Co' })).toBeVisible();
 	});
 
-	it('filters invoices by paid month', async () => {
+	it('filters invoices by paid month range', async () => {
 		await render(InvoicePage);
 
-		const paidMonthInput = page.getByLabelText('付款月份');
+		const paidFromInput = page.getByLabelText('付款從');
+		const paidToInput = page.getByLabelText('付款到');
 
-		await expect.element(paidMonthInput).toHaveAttribute('type', 'month');
-		await paidMonthInput.fill('2026-04');
+		await expect.element(paidFromInput).toHaveAttribute('type', 'month');
+		await expect.element(paidToInput).toHaveAttribute('type', 'month');
+		await paidFromInput.fill('2026-04');
+		await paidToInput.fill('2026-04');
 
 		await expect.element(page.getByRole('cell', { name: 'Acme' })).toBeVisible();
 		await expect.element(page.getByRole('cell', { name: 'Beta Co' })).not.toBeInTheDocument();
@@ -205,30 +235,34 @@ describe('invoice list page', () => {
 
 		await page.getByLabelText('搜尋').fill('Acme');
 		await page.getByLabelText('廠商篩選').selectOptions('Acme');
-		await page.getByLabelText('開立月份').fill('2026-03');
-		await page.getByLabelText('付款月份').fill('2026-04');
-		await page.getByLabelText('建立月份').fill('2026-03');
+		await page.getByLabelText('開立從').fill('2026-03');
+		await page.getByLabelText('開立到').fill('2026-03');
+		await page.getByLabelText('付款從').fill('2026-04');
+		await page.getByLabelText('付款到').fill('2026-04');
+		await page.getByLabelText('建立從').fill('2026-03');
+		await page.getByLabelText('建立到').fill('2026-03');
 		await page.getByRole('button', { name: '金額排序' }).click();
 
 		await page.getByRole('button', { name: '重設篩選' }).click();
 
 		await expect.element(page.getByLabelText('搜尋')).toHaveValue('');
 		await expect.element(page.getByLabelText('廠商篩選')).toHaveValue('全部');
-		await expect.element(page.getByLabelText('開立月份')).toHaveValue('2026-03');
-		await expect.element(page.getByLabelText('付款月份')).toHaveValue('');
-		await expect.element(page.getByLabelText('建立月份')).toHaveValue('');
+		await expect.element(page.getByLabelText('開立從')).toHaveValue('2026-03');
+		await expect.element(page.getByLabelText('開立到')).toHaveValue('');
+		await expect.element(page.getByLabelText('付款從')).toHaveValue('');
+		await expect.element(page.getByLabelText('付款到')).toHaveValue('');
+		await expect.element(page.getByLabelText('建立從')).toHaveValue('');
+		await expect.element(page.getByLabelText('建立到')).toHaveValue('');
 		await expect.element(page.getByRole('button', { name: '金額排序' })).toBeVisible();
 	});
 
-	it('uses a small radius on the invoice list table', async () => {
+	it('wraps the invoice table in a dashboard table shell', async () => {
 		await render(InvoicePage);
 
-		const table = document.querySelector('.table-surface') as HTMLTableElement | null;
-		expect(table).not.toBeNull();
-		expect(table?.className).toContain('rounded-sm');
+		expect(document.querySelector('.dashboard-table-shell')).not.toBeNull();
 	});
 
-	it('keeps the reset filters button in the parent grid end-alignment flow', async () => {
+	it('keeps the reset filters button in the filter panel action row', async () => {
 		await render(InvoicePage);
 
 		const resetButton = Array.from(document.querySelectorAll('button')).find(
@@ -237,8 +271,8 @@ describe('invoice list page', () => {
 
 		expect(resetButton).toBeDefined();
 
-		const actionRow = resetButton?.closest('.action-row') as HTMLDivElement | null;
-		expect(actionRow?.className).toContain('action-row');
+		const actionRow = resetButton?.closest('.filter-panel-actions') as HTMLDivElement | null;
+		expect(actionRow?.className).toContain('dashboard-panel-actions');
 	});
 
 	it('filters invoices by keyword', async () => {
@@ -249,6 +283,18 @@ describe('invoice list page', () => {
 
 		await expect.element(page.getByRole('cell', { name: 'Acme' })).toBeVisible();
 		await expect.element(page.getByRole('cell', { name: 'Beta Co' })).not.toBeInTheDocument();
+	});
+
+	it('prefers the current vendor master name over the stored invoice snapshot', async () => {
+		listVendorsMock.mockResolvedValue([
+			{ id: 'vendor-1', name: 'Acme Corporation', created: '2026-03-01 10:00:00.000Z' },
+			{ id: 'vendor-2', name: 'Beta Co', created: '2026-03-02 10:00:00.000Z' }
+		]);
+
+		await render(InvoicePage);
+
+		await expect.element(page.getByRole('cell', { name: 'Acme Corporation' })).toBeVisible();
+		await expect.element(page.getByText('Acme', { exact: true })).not.toBeInTheDocument();
 	});
 
 	it('sorts invoices by clicking the price table header', async () => {
@@ -283,8 +329,9 @@ describe('invoice list page', () => {
 		await render(InvoicePage);
 		await expect.element(page.getByRole('button', { name: '刪除 0 筆' })).not.toBeInTheDocument();
 
-		await page.getByLabelText('選取 inv-1').click();
-		await page.getByLabelText('選取 inv-2').click();
+		await page.getByRole('cell', { name: 'Beta Co' }).click();
+		await page.getByRole('cell', { name: 'Acme' }).click();
+		expect(document.querySelector('.selection-bar')).not.toBeNull();
 		await page.getByRole('button', { name: '刪除 2 筆' }).click();
 
 		expect(deleteInvoiceMock).toHaveBeenCalledTimes(2);

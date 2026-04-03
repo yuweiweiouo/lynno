@@ -62,6 +62,10 @@ export function formatDateOnly(value?: string) {
 	return value ? value.slice(0, 10) : '-';
 }
 
+export function resolveInvoiceVendorName(invoice: InvoiceRecord, vendors: VendorRecord[]) {
+	return vendors.find((option) => option.id === invoice.vendor_id)?.name || invoice.vendor || '';
+}
+
 export function formatErrorMessage(error: unknown) {
 	if (error && typeof error === 'object') {
 		const recordError = error as RecordErrorResponse;

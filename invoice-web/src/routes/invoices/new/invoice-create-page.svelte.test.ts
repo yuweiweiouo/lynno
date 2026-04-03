@@ -72,23 +72,25 @@ describe('invoice create page', () => {
 		expect(invoicedAtInput).not.toBeNull();
 		expect(paidAtInput).not.toBeNull();
 		await expect.element(page.getByRole('link', { name: '返回發票列表' })).toBeVisible();
-		expect(page.getByRole('link', { name: '返回發票列表' }).element().getAttribute('href')).toBe('/');
+		expect(page.getByRole('link', { name: '返回發票列表' }).element().getAttribute('href')).toBe('/invoices');
 	});
 
 	it('uses the shared shell and section layout hooks', async () => {
 		await render(InvoiceCreatePage);
 
-		expect(document.querySelector('.page-stack')).not.toBeNull();
-		expect(document.querySelectorAll('.section-card')).toHaveLength(1);
-		expect(document.querySelectorAll('.section-card-header')).toHaveLength(1);
-		expect(document.querySelectorAll('.section-card-body')).toHaveLength(1);
+		expect(document.querySelector('.dashboard-page')).not.toBeNull();
+		expect(document.querySelector('.dashboard-page-header')).not.toBeNull();
+		expect(document.querySelector('.form-workspace')).not.toBeNull();
+		expect(document.querySelector('.form-panel')).not.toBeNull();
+		expect(document.querySelector('.form-sidebar-panel')).toBeNull();
 	});
 
-	it('uses the shared sky blue theme tokens', async () => {
+	it('uses the shared light admin theme tokens', async () => {
 		await render(InvoiceCreatePage);
 
-		expect(layoutCss).toContain('--app-primary: #8fd3ff');
-		expect(layoutCss).toContain('--app-primary-strong: #6dbdf2');
+		expect(layoutCss).toContain('--app-bg: #f5f7fb');
+		expect(layoutCss).toContain('--app-panel: #ffffff');
+		expect(layoutCss).toContain('--app-accent: #1a56db');
 	});
 
 	it('disables browser autocomplete and keeps scrollbar layout stable', async () => {
@@ -115,14 +117,14 @@ describe('invoice create page', () => {
 		const backLink = page.getByRole('link', { name: '返回發票列表' }).element();
 
 		expect(vendorInput?.closest('.field-stack')).not.toBeNull();
-		expect(createButton?.closest('.action-row')).not.toBeNull();
-		expect(backLink.closest('.action-row')).not.toBeNull();
+		expect(createButton?.closest('.form-submit-row')).not.toBeNull();
+		expect(backLink.closest('.dashboard-page-header')).not.toBeNull();
 	});
 
 	it('keeps the vendor menu above the card clipping boundary', async () => {
 		await render(InvoiceCreatePage);
 
-		const firstSectionCard = document.querySelector('.section-card') as HTMLDivElement | null;
+		const firstSectionCard = document.querySelector('.form-panel') as HTMLDivElement | null;
 		const vendorInput = document.getElementById('vendor') as HTMLInputElement | null;
 
 		expect(firstSectionCard?.className).not.toContain('overflow-hidden');
@@ -132,6 +134,15 @@ describe('invoice create page', () => {
 		const menu = document.querySelector('#vendor-menu') as HTMLDivElement | null;
 		expect(menu).not.toBeNull();
 		expect(menu?.className).toContain('z-50');
+	});
+
+	it('renders the create page as a split form workspace', async () => {
+		await render(InvoiceCreatePage);
+
+		expect(document.querySelector('.form-workspace')).not.toBeNull();
+		expect(document.querySelector('.form-sidebar-panel')).toBeNull();
+		expect(document.body.textContent).not.toContain('Sidebar');
+		expect(document.body.textContent).not.toContain('Create');
 	});
 
 	it('keeps the selected vendor visible when the menu interaction blurs the input', async () => {
@@ -181,6 +192,7 @@ describe('invoice create page', () => {
 
 		const successToast = page.getByRole('status');
 		await expect.element(successToast).toBeVisible();
+		expect(document.querySelector('.app-toast-host')).not.toBeNull();
 		await expect.element(page.getByText('建立成功：abc123')).toBeVisible();
 		await expect.element(page.getByRole('textbox', { name: '廠商' })).toHaveValue('');
 		await expect.element(page.getByRole('textbox', { name: '發票號碼' })).toHaveValue('');
@@ -226,6 +238,7 @@ describe('invoice create page', () => {
 		await page.getByRole('button', { name: '建立發票' }).click();
 
 		await expect.element(page.getByRole('alert')).toBeVisible();
+		expect(document.querySelector('.app-toast-host')).not.toBeNull();
 		await expect.element(page.getByText('發票重覆，請勿重複輸入')).toBeVisible();
 		await expect.element(page.getByText('Failed to create record.')).not.toBeInTheDocument();
 	});

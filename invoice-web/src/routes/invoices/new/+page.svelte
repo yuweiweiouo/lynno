@@ -1,6 +1,6 @@
 <script lang="ts">
 	import PocketBase from 'pocketbase';
-	import { Button, Card, Input, Label } from 'flowbite-svelte';
+	import { Button, Input, Label } from 'flowbite-svelte';
 	import Toast from '$lib/components/Toast.svelte';
 	import { buildInvoicePayload, resetInvoiceForm, validateInvoiceForm } from '$lib/invoices/create-form';
 	import { formatErrorMessage, type InvoicePayload, type VendorRecord } from '$lib/invoices/shared';
@@ -162,22 +162,32 @@
 	<title>建立發票</title>
 </svelte:head>
 
-<div class="page-stack">
+<div class="dashboard-page">
+	<div class="dashboard-page-header">
+		<div class="dashboard-page-copy">
+			<h1 class="dashboard-page-title">建立發票</h1>
+		</div>
+		<div class="dashboard-page-actions">
+			<a class="secondary-link" href="/invoices">返回發票列表</a>
+		</div>
+	</div>
+
 	{#if toast}
 		{#key toast.id}
 			<Toast message={toast.message} onClose={dismissToast} variant={toast.variant} />
 		{/key}
 	{/if}
 
-	<Card size="xl" class="section-card">
-		<div class="section-card-header">
-			<h1>
-				<div class="section-title">建立發票</div>
-			</h1>
-		</div>
-		<div class="section-card-body">
+	<div class="form-workspace">
+		<section class="dashboard-panel form-panel">
+			<div class="panel-header">
+				<div>
+					<div class="panel-title">發票資料</div>
+				</div>
+			</div>
+
 			<form autocomplete="off" class="space-y-4" onsubmit={handleSubmit}>
-				<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+				<div class="form-grid">
 					<div class="field-stack">
 						<div class="field-label-row">
 							<Label for="vendor">廠商</Label>
@@ -185,20 +195,12 @@
 						<div class="field-control-row relative">
 							<Input autocomplete="off" bind:value={vendor} class="input-surface !w-full" id="vendor" onblur={closeVendorMenu} onfocus={openVendorMenu} oninput={updateVendor} />
 							{#if isVendorMenuOpen && filteredVendorChoices.length > 0}
-								<div id="vendor-menu" class="absolute left-0 top-[calc(100%+0.5rem)] z-50 max-h-48 w-full overflow-y-auto rounded-sm border p-2 shadow-lg" style={`border-color: var(--app-border); background: rgba(255,255,255,0.98); box-shadow: var(--app-shadow);`}>
+								<div id="vendor-menu" class="vendor-menu">
 									{#each filteredVendorChoices as option}
-										<button class="block w-full rounded-xl px-3 py-2 text-left text-sm transition-colors" style={`color: var(--app-text);`} onmousedown={(event) => {
+										<button class="vendor-menu-option" onmousedown={(event) => {
 											event.preventDefault();
 											selectVendor(option);
-										}} onclick={() => selectVendor(option)} onmouseover={(event) => {
-											(event.currentTarget as HTMLButtonElement).style.backgroundColor = 'rgba(143, 211, 255, 0.16)';
-										}} onfocus={(event) => {
-											(event.currentTarget as HTMLButtonElement).style.backgroundColor = 'rgba(143, 211, 255, 0.16)';
-										}} onmouseout={(event) => {
-											(event.currentTarget as HTMLButtonElement).style.backgroundColor = 'transparent';
-										}} onblur={(event) => {
-											(event.currentTarget as HTMLButtonElement).style.backgroundColor = 'transparent';
-										}} type="button">
+										}} onclick={() => selectVendor(option)} type="button">
 											{option.name}
 										</button>
 									{/each}
@@ -207,7 +209,7 @@
 						</div>
 						<div class="field-helper-row">
 							{#if vendorError}
-								<p class="text-sm text-red-600">{vendorError}</p>
+								<p>{vendorError}</p>
 							{/if}
 						</div>
 					</div>
@@ -221,7 +223,7 @@
 						</div>
 						<div class="field-helper-row">
 							{#if invoiceNumberError}
-								<p class="text-sm text-red-600">{invoiceNumberError}</p>
+								<p>{invoiceNumberError}</p>
 							{/if}
 						</div>
 					</div>
@@ -245,7 +247,7 @@
 						</div>
 						<div class="field-helper-row">
 							{#if invoicedAtError}
-								<p class="text-sm text-red-600">{invoicedAtError}</p>
+								<p>{invoicedAtError}</p>
 							{/if}
 						</div>
 					</div>
@@ -259,20 +261,16 @@
 						</div>
 						<div class="field-helper-row">
 							{#if paidAtError}
-								<p class="text-sm text-red-600">{paidAtError}</p>
+								<p>{paidAtError}</p>
 							{/if}
 						</div>
 					</div>
 				</div>
 
-				<div class="action-row">
-					<Button class="primary-action !w-full rounded-full md:!w-auto" disabled={isSubmitting} pill size="md" type="submit">建立發票</Button>
-				</div>
-
-				<div class="action-row">
-					<a class="secondary-link" href="/">返回發票列表</a>
+				<div class="form-submit-row">
+					<Button class="primary-action !w-full md:!w-auto" disabled={isSubmitting} size="md" type="submit">建立發票</Button>
 				</div>
 			</form>
-		</div>
-	</Card>
+		</section>
+	</div>
 </div>

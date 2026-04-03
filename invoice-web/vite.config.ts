@@ -5,6 +5,12 @@ import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
 	plugins: [tailwindcss(), sveltekit()],
+	server: {
+		host: '127.0.0.1'
+	},
+	preview: {
+		host: '127.0.0.1'
+	},
 	test: {
 		expect: { requireAssertions: true },
 		projects: [

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import PocketBase from 'pocketbase';
-	import { Button, Card, Checkbox, Input, Label, Table, TableBody, TableBodyCell, TableBodyRow, TableHead, TableHeadCell } from 'flowbite-svelte';
+	import { Button, Checkbox, Input, Label, Table, TableBody, TableBodyCell, TableBodyRow, TableHead, TableHeadCell } from 'flowbite-svelte';
 
 	type VendorRecord = {
 		id: string;
@@ -15,6 +15,10 @@
 	let vendors = $state<VendorRecord[]>([]);
 	let selectedIds = $state<string[]>([]);
 	let isLoading = $state(true);
+	let editingVendorId = $state('');
+	let editingName = $state('');
+	let isSavingEdit = $state(false);
+	let isCreatePanelOpen = $state(false);
 
 	async function loadVendors() {
 		isLoading = true;
@@ -39,6 +43,7 @@
 		try {
 			await pb.collection('vendor').create({ name: name.trim() });
 			name = '';
+			isCreatePanelOpen = false;
 			status = '廠商建立成功';
 			await loadVendors();
 		} catch (error) {
@@ -46,8 +51,51 @@
 		}
 	}
 
+	function startEditingVendor(vendor: VendorRecord) {
+		status = '';
+		editingVendorId = vendor.id;
+		editingName = vendor.name;
+	}
+
+	function cancelEditingVendor() {
+		editingVendorId = '';
+		editingName = '';
+	}
+
+	async function saveEditingVendor(vendorId: string) {
+		status = '';
+
+		if (!editingName.trim()) {
+			status = '廠商名稱為必填';
+			return;
+		}
+
+		isSavingEdit = true;
+
+		try {
+			await pb.collection('vendor').update(vendorId, { name: editingName.trim() });
+			status = '廠商名稱已更新';
+			cancelEditingVendor();
+			await loadVendors();
+		} catch (error) {
+			status = error instanceof Error ? error.message : '更新廠商失敗';
+		} finally {
+			isSavingEdit = false;
+		}
+	}
+
 	function toggleVendorSelection(id: string, checked: boolean) {
 		selectedIds = checked ? [...selectedIds, id] : selectedIds.filter((selectedId) => selectedId !== id);
+	}
+
+	function handleVendorRowClick(event: MouseEvent, id: string) {
+		const target = event.target as HTMLElement | null;
+
+		if (target?.closest('button, a, input, select, textarea, label')) {
+			return;
+		}
+
+		toggleVendorSelection(id, !selectedIds.includes(id));
 	}
 
 	async function deleteSelectedVendors() {
@@ -80,13 +128,21 @@
 	<title>廠商管理</title>
 </svelte:head>
 
-<div class="page-stack">
-	<Card size="xl" class="section-card">
-		<div class="section-card-header">
-			<h1><div class="section-title">廠商管理</div></h1>
+<div class="dashboard-page">
+	<div class="dashboard-page-header">
+		<div class="dashboard-page-copy">
+			<h1 class="dashboard-page-title">廠商管理</h1>
 		</div>
-		<div class="section-card-body">
-			<form autocomplete="off" class="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end" onsubmit={createVendor}>
+		<div class="dashboard-page-actions">
+			<Button class="primary-action" size="md" type="button" onclick={() => {
+				isCreatePanelOpen = !isCreatePanelOpen;
+			}}>{isCreatePanelOpen ? '收合新增' : '新增廠商'}</Button>
+		</div>
+	</div>
+
+	{#if isCreatePanelOpen}
+		<section class="dashboard-panel inline-create-panel">
+			<form autocomplete="off" class="compact-form-grid" onsubmit={createVendor}>
 				<div class="field-stack">
 					<div class="field-label-row">
 						<Label for="vendor-name">廠商名稱</Label>
@@ -96,56 +152,74 @@
 					</div>
 					<div class="field-helper-row"></div>
 				</div>
-				<div class="field-stack">
-					<div aria-hidden="true" class="field-label-row field-action-label">新增廠商</div>
-					<div class="field-control-row">
-						<Button class="primary-action !h-full !w-full rounded-full md:!w-auto" pill size="md" type="submit">新增廠商</Button>
-					</div>
-					<div class="field-helper-row"></div>
+
+				<div class="compact-form-actions">
+					<Button class="primary-action" size="md" type="submit">建立</Button>
 				</div>
 			</form>
-			{#if status}
-				<p class="status-message">{status}</p>
-			{/if}
-		</div>
-	</Card>
+		</section>
+	{/if}
 
-	<Card size="xl" class="section-card">
-		<div class="section-card-header">
-			<h2><div class="section-title-secondary">廠商列表</div></h2>
-		</div>
-		<div class="section-card-body">
-			<div class="list-toolbar">
-				<div class="list-summary">共 {vendors.length} 筆資料</div>
-				{#if selectedIds.length > 0}
-					<Button class="danger-action rounded-full" color="red" pill size="md" onclick={deleteSelectedVendors} type="button">刪除 {selectedIds.length} 筆</Button>
-				{/if}
+	{#if status}
+		<p class="status-message">{status}</p>
+	{/if}
+
+	<section class="dashboard-panel dashboard-data-card master-list-panel">
+		<div class="panel-header">
+			<div>
+				<div class="panel-title">廠商資料</div>
 			</div>
+		</div>
 
-			{#if isLoading}
-				<p class="section-note">讀取廠商中...</p>
-			{:else if vendors.length === 0}
-				<p class="section-note">目前沒有廠商資料。</p>
-			{:else}
+		{#if selectedIds.length > 0}
+			<div class="selection-bar">
+				<div class="list-summary">已選取 {selectedIds.length} 筆廠商資料。</div>
+				<Button class="danger-action" color="red" size="md" onclick={deleteSelectedVendors} type="button">刪除 {selectedIds.length} 筆</Button>
+			</div>
+		{/if}
+
+		{#if isLoading}
+			<p class="section-note">讀取廠商中...</p>
+		{:else if vendors.length === 0}
+			<p class="section-note">目前沒有廠商資料。</p>
+		{:else}
+			<div class="table-shell">
 				<Table class="table-surface overflow-hidden rounded-sm border" striped hoverable>
 					<TableHead class="table-head-surface text-left">
 						<TableHeadCell></TableHeadCell>
 						<TableHeadCell>廠商名稱</TableHeadCell>
 						<TableHeadCell>建立時間</TableHeadCell>
+						<TableHeadCell>操作</TableHeadCell>
 					</TableHead>
 					<TableBody>
 						{#each vendors as vendor}
-							<TableBodyRow class="table-row-surface">
+							<TableBodyRow class={`table-row-surface table-row-selectable ${selectedIds.includes(vendor.id) || editingVendorId === vendor.id ? 'vendor-row-active' : ''}`} onclick={(event) => handleVendorRowClick(event, vendor.id)}>
 								<TableBodyCell>
 									<Checkbox aria-label={`選取 ${vendor.id}`} checked={selectedIds.includes(vendor.id)} class="checkbox-accent" onchange={(event) => toggleVendorSelection(vendor.id, (event.currentTarget as HTMLInputElement).checked)} />
 								</TableBodyCell>
-								<TableBodyCell>{vendor.name}</TableBodyCell>
+								<TableBodyCell>
+									{#if editingVendorId === vendor.id}
+										<Input aria-label="編輯廠商名稱" autocomplete="off" class="input-surface !w-full" bind:value={editingName} />
+									{:else}
+										{vendor.name}
+									{/if}
+								</TableBodyCell>
 								<TableBodyCell>{formatCreatedAt(vendor.created)}</TableBodyCell>
+								<TableBodyCell>
+									<div class="inline-actions">
+										{#if editingVendorId === vendor.id}
+											<Button aria-label={`儲存 ${vendor.name}`} class="primary-action" disabled={isSavingEdit} size="xs" type="button" onclick={() => saveEditingVendor(vendor.id)}>儲存</Button>
+											<Button aria-label={`取消編輯 ${vendor.name}`} class="secondary-action" color="light" size="xs" type="button" onclick={cancelEditingVendor}>取消</Button>
+										{:else}
+											<Button aria-label={`編輯 ${vendor.name}`} class="secondary-action" color="light" size="xs" type="button" onclick={() => startEditingVendor(vendor)}>編輯</Button>
+										{/if}
+									</div>
+								</TableBodyCell>
 							</TableBodyRow>
 						{/each}
 					</TableBody>
 				</Table>
-			{/if}
-		</div>
-	</Card>
+			</div>
+		{/if}
+	</section>
 </div>

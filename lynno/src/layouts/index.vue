@@ -13,6 +13,9 @@
             </el-menu-item>
           </el-menu>
         </el-scrollbar>
+        <div class="sidebar-poster" aria-hidden="true">
+          <img :src="sidebarPoster" alt="" class="sidebar-poster__image" />
+        </div>
       </div>
     </el-aside>
     <el-container>
@@ -31,6 +34,7 @@ import { computed } from "vue";
 import { RouterView, useRoute } from "vue-router";
 
 import AppShellHeader from "@/components/AppShellHeader.vue";
+import sidebarPoster from "@/assets/sidebar-poster.png";
 import { staticRouter } from "@/routers/modules/staticRouter";
 
 const route = useRoute();

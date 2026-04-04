@@ -1,1 +1,0 @@
-import{o as c,p as o,q as i}from"./invoice-CIDf7n2L.js";function r(){return c("invoice","-created")}function t(e){return o("invoice",e)}function s(e){return i("invoice",e)}export{t as c,s as d,r as l};

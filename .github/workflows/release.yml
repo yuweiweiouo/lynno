@@ -75,7 +75,7 @@ jobs:
         if: steps.version.outputs.should_release == 'true'
         shell: bash
         run: |
-          rm -rf output release.zip
+          rm -rf output release.zip lynno.exe
           make package
           test -f release.zip
 

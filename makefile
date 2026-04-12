@@ -3,7 +3,7 @@ APP_DIR=lynno
 .PHONY: build frontend-build test typecheck package
 
 build:
-	pwsh -NoProfile -Command "$$ErrorActionPreference='Stop'; $$env:CGO_ENABLED='0'; $$env:GOOS='windows'; $$env:GOARCH='amd64'; go build -C cmd -ldflags='-H=windowsgui' -o ../lynno.exe ."
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -C cmd -ldflags='-H=windowsgui' -o ../lynno.exe .
 
 frontend-build:
 	pwsh -NoProfile -Command "if (Test-Path 'pb_public') { Remove-Item -Recurse -Force 'pb_public' }"
@@ -17,8 +17,7 @@ typecheck:
 
 package: frontend-build build
 	pwsh -NoProfile -Command "if (Test-Path 'output') { Remove-Item -Recurse -Force 'output' }; New-Item -ItemType Directory -Force -Path 'output' | Out-Null"
-	pwsh -NoProfile -Command "Copy-Item -Force 'lynno.exe' 'output/lynno.exe'"
-	pwsh -NoProfile -Command "Copy-Item -Recurse -Force 'pb_public' 'output'"
-	pwsh -NoProfile -Command "Copy-Item -Recurse -Force 'pb_data' 'output'"
-	pwsh -NoProfile -Command "Get-ChildItem -File -Filter '*.cmd' | Copy-Item -Force -Destination 'output'"
+	pwsh -NoProfile -Command "if (-not (Test-Path 'lynno.exe')) { throw 'lynno.exe not found after build' }; Copy-Item -Force 'lynno.exe' 'output/lynno.exe'"
+	pwsh -NoProfile -Command "if (-not (Test-Path 'pb_public')) { throw 'pb_public not found after frontend build' }; Copy-Item -Recurse -Force 'pb_public' 'output'"
+	pwsh -NoProfile -Command "if (-not (Test-Path 'pb_migrations')) { throw 'pb_migrations not found for release package' }; Copy-Item -Recurse -Force 'pb_migrations' 'output'"
 	pwsh -NoProfile -Command "if (Test-Path 'release.zip') { Remove-Item -Force 'release.zip' }; Compress-Archive -Path 'output/*' -DestinationPath 'release.zip'"

@@ -18,7 +18,7 @@
 
 ## Proposed Approach
 
-在 `lynno/src/layouts/index.vue` 的 sidebar 中，將現有 logo + menu 結構延伸為：
+在 `frontend/src/layouts/index.vue` 的 sidebar 中，將現有 logo + menu 結構延伸為：
 
 - 頂部 logo
 - 中段 menu scrollbar
@@ -34,11 +34,11 @@ poster card 採用小卡片海報形式：
 
 ## Asset Handling
 
-將使用者提供的圖片放入前端可引用位置，避免執行時依賴使用者下載資料夾。實作時可放在 `lynno/src/assets/` 或 Vite 可處理的等價位置。
+將使用者提供的圖片放入前端可引用位置，避免執行時依賴使用者下載資料夾。實作時可放在 `frontend/src/assets/` 或 Vite 可處理的等價位置。
 
 ## Testing
 
-- 前端建置：`cd lynno && npm run build`
+- 前端建置：`cd frontend && npm run build`
 - 手動檢查：
   - sidebar 底部有海報卡片
   - 選單沒有被擠壞

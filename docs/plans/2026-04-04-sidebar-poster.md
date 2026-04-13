@@ -13,9 +13,9 @@
 ### Task 1: Add sidebar poster card
 
 **Files:**
-- Create: `lynno/src/assets/sidebar-poster.png`
-- Modify: `lynno/src/layouts/index.vue`
-- Modify: `lynno/src/styles/index.scss`
+- Create: `frontend/src/assets/sidebar-poster.png`
+- Modify: `frontend/src/layouts/index.vue`
+- Modify: `frontend/src/styles/index.scss`
 
 **Step 1: Write the failing test/build signal**
 
@@ -31,16 +31,16 @@ import sidebarPoster from "@/assets/sidebar-poster.png";
 
 **Step 2: Run build to verify it fails**
 
-Run: `cd lynno && npm run build`
+Run: `cd frontend && npm run build`
 Expected: FAIL because `@/assets/sidebar-poster.png` does not exist yet.
 
 **Step 3: Write minimal implementation**
 
-1. 將 `C:\Users\yuweiwei\Downloads\1-1.png` 複製為 `lynno/src/assets/sidebar-poster.png`
-2. 在 `lynno/src/layouts/index.vue`：
+1. 將 `C:\Users\yuweiwei\Downloads\1-1.png` 複製為 `frontend/src/assets/sidebar-poster.png`
+2. 在 `frontend/src/layouts/index.vue`：
    - import 圖片
    - 在 sidebar 結構中，於 `el-scrollbar` 後新增 poster card 區塊
-3. 在 `lynno/src/styles/index.scss`：
+3. 在 `frontend/src/styles/index.scss`：
    - 讓 `.aside-box` 維持 column layout
    - poster card 固定在 sidebar 底部
    - 設定圓角、陰影、遮罩、`object-fit: cover`
@@ -56,7 +56,7 @@ Expected: FAIL because `@/assets/sidebar-poster.png` does not exist yet.
 
 **Step 4: Run build to verify it passes**
 
-Run: `cd lynno && npm run build`
+Run: `cd frontend && npm run build`
 Expected: PASS
 
 **Step 5: Manual verification**
@@ -71,6 +71,6 @@ Expected: PASS
 **Step 6: Commit**
 
 ```bash
-git add lynno/src/assets/sidebar-poster.png lynno/src/layouts/index.vue lynno/src/styles/index.scss
+git add frontend/src/assets/sidebar-poster.png frontend/src/layouts/index.vue frontend/src/styles/index.scss
 git commit -m "feat: add sidebar poster decoration"
 ```

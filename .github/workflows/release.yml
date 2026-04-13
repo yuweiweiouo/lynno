@@ -28,47 +28,59 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: lynno/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Resolve version
         id: version
         shell: bash
         run: |
-          current_version=$(node -p "require('./lynno/package.json').version")
+          current_version=$(node -p "require('./frontend/package.json').version")
           previous_version=""
+          has_release_changes="false"
 
-          if git show HEAD^:lynno/package.json > /tmp/previous-package.json 2>/dev/null; then
+          if git show HEAD^:frontend/package.json > /tmp/previous-package.json 2>/dev/null; then
             previous_version=$(node -p "require('/tmp/previous-package.json').version")
+          fi
+
+          if git rev-parse HEAD^ >/dev/null 2>&1; then
+            if git diff --quiet HEAD^ HEAD -- frontend/ cmd/ makefile pb_migrations/ .github/workflows/release.yml; then
+              has_release_changes="false"
+            else
+              has_release_changes="true"
+            fi
+          else
+            has_release_changes="true"
           fi
 
           echo "current=$current_version" >> "$GITHUB_OUTPUT"
           echo "previous=$previous_version" >> "$GITHUB_OUTPUT"
+          echo "has_release_changes=$has_release_changes" >> "$GITHUB_OUTPUT"
 
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" || "$current_version" != "$previous_version" ]]; then
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" || "$current_version" != "$previous_version" || "$has_release_changes" == "true" ]]; then
             echo "should_release=true" >> "$GITHUB_OUTPUT"
           else
             echo "should_release=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Skip when version did not change
+      - name: Skip when no release changes
         if: steps.version.outputs.should_release != 'true'
         shell: bash
         run: |
-          echo "No version change detected in lynno/package.json. Skipping release packaging."
+          echo "No release-related changes detected. Skipping release packaging."
 
       - name: Install frontend dependencies
         if: steps.version.outputs.should_release == 'true'
-        working-directory: lynno
+        working-directory: frontend
         run: npm ci
 
       - name: Run tests
         if: steps.version.outputs.should_release == 'true'
-        working-directory: lynno
+        working-directory: frontend
         run: npm run test -- --run
 
       - name: Run type check
         if: steps.version.outputs.should_release == 'true'
-        working-directory: lynno
+        working-directory: frontend
         run: npm run type:check
 
       - name: Build release package

@@ -1,4 +1,4 @@
-APP_DIR=lynno
+APP_DIR=frontend
 
 .PHONY: build frontend-build test typecheck package
 

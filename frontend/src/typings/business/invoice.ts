@@ -5,6 +5,7 @@ export type InvoicePayload = {
   invoiceNumber: string;
   invoicedAt: string;
   paidAt: string;
+  memo?: string;
   price?: number;
 };
 
@@ -21,6 +22,7 @@ export type InvoiceFormState = {
   price: string;
   invoicedAt: string;
   paidAt: string;
+  memo: string;
 };
 
 export type InvoiceFormErrors = {
@@ -28,6 +30,7 @@ export type InvoiceFormErrors = {
   invoiceNumber: string;
   invoicedAt: string;
   paidAt: string;
+  memo: string;
 };
 
 export type InvoiceFormSnapshot = {

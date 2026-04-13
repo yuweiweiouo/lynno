@@ -44,6 +44,11 @@
           </template>
         </el-table-column>
         <el-table-column prop="invoiceNumber" :label="columnLabel('invoiceNumber')" min-width="140" />
+        <el-table-column prop="memo" :label="columnLabel('memo')" min-width="220" show-overflow-tooltip>
+          <template #default="{ row }">
+            {{ row.memo || "-" }}
+          </template>
+        </el-table-column>
         <el-table-column prop="price" :label="columnLabel('price')" min-width="120" sortable="custom">
           <template #default="{ row }">
             {{ formatCurrency(row.price) }}

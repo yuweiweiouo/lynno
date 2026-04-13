@@ -45,6 +45,22 @@ describe("invoice list helpers", () => {
     expect(filterAndSortInvoices(invoices, vendors, filters).map((invoice) => invoice.id)).toEqual(["inv-2"]);
   });
 
+  it("matches keyword against memo", () => {
+    const filters = createDefaultInvoiceFilters(new Date("2026-03-18T10:00:00.000Z"));
+    filters.keyword = "請款";
+
+    expect(
+      filterAndSortInvoices(
+        [
+          { ...invoices[0]!, memo: "四月請款" },
+          { ...invoices[1]!, memo: "五月結清" }
+        ],
+        vendors,
+        filters
+      ).map((invoice) => invoice.id)
+    ).toEqual(["inv-1"]);
+  });
+
   it("applies vendor and monthrange filters together", () => {
     const filters = createDefaultInvoiceFilters(new Date("2026-03-18T10:00:00.000Z"));
     filters.vendorId = "vendor-1";

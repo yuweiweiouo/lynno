@@ -46,17 +46,19 @@ describe("invoice business helpers", () => {
         invoiceNumber: "",
         price: "",
         invoicedAt: "",
-        paidAt: ""
+        paidAt: "",
+        memo: ""
       })
     ).toEqual({
       vendor: "廠商為必填",
       invoiceNumber: "發票號碼為必填",
       invoicedAt: "開立日期為必填",
-      paidAt: "付款日期為必填"
+      paidAt: "付款日期為必填",
+      memo: ""
     });
   });
 
-  it("builds payload with vendor_id and numeric price", () => {
+  it("builds payload with vendor_id, numeric price, and trimmed memo", () => {
     expect(
       buildInvoicePayload({
         vendor: " Acme ",
@@ -64,14 +66,16 @@ describe("invoice business helpers", () => {
         invoiceNumber: " INV-001 ",
         price: "500",
         invoicedAt: "2026-04-01",
-        paidAt: "2026-04-15"
+        paidAt: "2026-04-15",
+        memo: "  已對帳  "
       })
     ).toEqual({
       vendor_id: "vendor-1",
       invoiceNumber: "INV001",
       price: 500,
       invoicedAt: "2026-04-01",
-      paidAt: "2026-04-15"
+      paidAt: "2026-04-15",
+      memo: "已對帳"
     });
   });
 
@@ -113,7 +117,8 @@ describe("invoice business helpers", () => {
       vendor: "廠商不存在或已失效",
       invoiceNumber: "發票號碼格式錯誤",
       invoicedAt: "開立日期格式錯誤，請重新選擇日期",
-      paidAt: ""
+      paidAt: "",
+      memo: ""
     });
   });
 

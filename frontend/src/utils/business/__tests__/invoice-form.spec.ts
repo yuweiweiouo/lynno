@@ -21,13 +21,15 @@ describe("invoice form helpers", () => {
         invoiceNumber: "",
         price: "",
         invoicedAt: "",
-        paidAt: ""
+        paidAt: "",
+        memo: ""
       })
     ).toEqual({
       vendor: "廠商為必填",
       invoiceNumber: "發票號碼為必填",
       invoicedAt: "開立日期為必填",
-      paidAt: "付款日期為必填"
+      paidAt: "付款日期為必填",
+      memo: ""
     });
   });
 
@@ -43,13 +45,15 @@ describe("invoice form helpers", () => {
         invoiceNumber: "",
         price: "",
         invoicedAt: "",
-        paidAt: ""
+        paidAt: "",
+        memo: ""
       },
       errors: {
         vendor: "",
         invoiceNumber: "",
         invoicedAt: "",
-        paidAt: ""
+        paidAt: "",
+        memo: ""
       }
     });
   });

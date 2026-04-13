@@ -3,6 +3,7 @@ import type { InvoiceListSortOption } from "@/typings/business/invoice";
 export const invoiceColumns = [
   { key: "vendorName", label: "廠商" },
   { key: "invoiceNumber", label: "發票號碼" },
+  { key: "memo", label: "備註" },
   { key: "price", label: "金額" },
   { key: "invoicedAt", label: "開立日期" },
   { key: "paidAt", label: "付款日期" },

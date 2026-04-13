@@ -45,6 +45,18 @@
             @update:model-value="updateField('paidAt', $event ?? '')"
           />
         </el-form-item>
+
+        <el-form-item label="備註" :error="errors.memo" class="invoice-form-card__memo">
+          <el-input
+            :model-value="form.memo"
+            type="textarea"
+            :rows="4"
+            maxlength="500"
+            show-word-limit
+            placeholder="輸入備註內容"
+            @update:model-value="updateField('memo', $event)"
+          />
+        </el-form-item>
       </div>
 
       <div class="form-actions geeker-form-actions">

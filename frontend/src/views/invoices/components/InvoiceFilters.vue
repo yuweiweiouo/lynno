@@ -3,7 +3,7 @@
     <el-form :model="draftFilters">
       <div class="filter-grid search-grid">
         <el-form-item label="搜尋">
-          <el-input v-model="draftFilters.keyword" clearable placeholder="廠商或發票號碼" />
+          <el-input v-model="draftFilters.keyword" clearable placeholder="廠商、發票號碼或備註" />
         </el-form-item>
 
         <el-form-item label="廠商篩選">

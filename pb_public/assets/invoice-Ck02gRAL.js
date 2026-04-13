@@ -1,1 +1,0 @@
-import{n as c,o as n,p as o}from"./invoice-Cnlh5_oE.js";function r(){return c("invoice","-created")}function t(e){return n("invoice",e)}function s(e){return o("invoice",e)}export{t as c,s as d,r as l};

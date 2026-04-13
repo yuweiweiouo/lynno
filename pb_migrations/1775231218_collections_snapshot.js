@@ -649,6 +649,20 @@ migrate((app) => {
           "type": "date"
         },
         {
+          "autogeneratePattern": "",
+          "hidden": false,
+          "id": "text2873790506",
+          "max": 0,
+          "min": 0,
+          "name": "memo",
+          "pattern": "",
+          "presentable": false,
+          "primaryKey": false,
+          "required": false,
+          "system": false,
+          "type": "text"
+        },
+        {
           "hidden": false,
           "id": "autodate2990389176",
           "name": "created",

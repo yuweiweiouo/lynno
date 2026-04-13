@@ -17,7 +17,8 @@ export const FIELD_LABELS: Record<string, string> = {
   invoiceNumber: "發票號碼",
   price: "金額",
   invoicedAt: "開立日期",
-  paidAt: "付款日期"
+  paidAt: "付款日期",
+  memo: "備註"
 };
 
 export function createInvoiceFormState(): InvoiceFormSnapshot {
@@ -28,13 +29,15 @@ export function createInvoiceFormState(): InvoiceFormSnapshot {
       invoiceNumber: "",
       price: "",
       invoicedAt: "",
-      paidAt: ""
+      paidAt: "",
+      memo: ""
     },
     errors: {
       vendor: "",
       invoiceNumber: "",
       invoicedAt: "",
-      paidAt: ""
+      paidAt: "",
+      memo: ""
     }
   };
 }
@@ -93,7 +96,8 @@ export function validateInvoiceForm(state: InvoiceFormState): InvoiceFormErrors 
     vendor: state.vendorId.trim() ? "" : "廠商為必填",
     invoiceNumber: state.invoiceNumber.trim() ? "" : "發票號碼為必填",
     invoicedAt: state.invoicedAt.trim() ? "" : "開立日期為必填",
-    paidAt: state.paidAt.trim() ? "" : "付款日期為必填"
+    paidAt: state.paidAt.trim() ? "" : "付款日期為必填",
+    memo: ""
   };
 }
 
@@ -111,6 +115,10 @@ export function buildInvoicePayload(state: InvoiceFormState) {
 
   if (state.price.trim()) {
     payload.price = Number.parseInt(state.price, 10);
+  }
+
+  if (state.memo.trim()) {
+    payload.memo = state.memo.trim();
   }
 
   return payload;
@@ -191,7 +199,8 @@ export function extractInvoiceFormErrors(error: unknown): Partial<InvoiceFormErr
     vendor: vendorError,
     invoiceNumber: formatFieldValidationMessage("invoiceNumber", responseData.invoiceNumber as RecordFieldError),
     invoicedAt: formatFieldValidationMessage("invoicedAt", responseData.invoicedAt as RecordFieldError),
-    paidAt: formatFieldValidationMessage("paidAt", responseData.paidAt as RecordFieldError)
+    paidAt: formatFieldValidationMessage("paidAt", responseData.paidAt as RecordFieldError),
+    memo: formatFieldValidationMessage("memo", responseData.memo as RecordFieldError)
   };
 }
 
@@ -309,7 +318,8 @@ export function filterAndSortInvoices(
       const matchesKeyword =
         !normalizedKeyword ||
         invoice.vendorName.toLowerCase().includes(normalizedKeyword) ||
-        invoice.invoiceNumber.toLowerCase().includes(normalizedKeyword);
+        invoice.invoiceNumber.toLowerCase().includes(normalizedKeyword) ||
+        (invoice.memo ?? "").toLowerCase().includes(normalizedKeyword);
 
       const matchesVendor = !filters.vendorId || invoice.vendor_id === filters.vendorId;
       const matchesInvoicedDate = monthRangeIncludes(invoice.invoicedAt.slice(0, 7), filters.invoicedMonthRange);

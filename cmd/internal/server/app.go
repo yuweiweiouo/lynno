@@ -51,7 +51,7 @@ func NewController(cfg config.Config, run Runner, check HealthChecker, shutdown 
 	}
 }
 
-func NewPocketBaseController(cfg config.Config) *Controller {
+func NewPocketBaseApp(cfg config.Config) *pocketbase.PocketBase {
 	cobra.MousetrapHelpText = ""
 
 	app := pocketbase.NewWithConfig(pocketbase.Config{
@@ -60,14 +60,23 @@ func NewPocketBaseController(cfg config.Config) *Controller {
 	})
 	app.RootCmd.SetArgs([]string{"serve", "--http", cfg.HTTPAddr})
 
+	app.OnServe().BindFunc(func(se *core.ServeEvent) error {
+		bindPublicDirRoute(se.Router, defaultPublicDir(), true)
+		return se.Next()
+	})
+
+	return app
+}
+
+func NewPocketBaseController(cfg config.Config) *Controller {
+	app := NewPocketBaseApp(cfg)
+
 	var mu sync.Mutex
 	var server *http.Server
 	serverReady := make(chan struct{})
 	var serverReadyOnce sync.Once
 
 	app.OnServe().BindFunc(func(se *core.ServeEvent) error {
-		bindPublicDirRoute(se.Router, defaultPublicDir(), true)
-
 		mu.Lock()
 		server = se.Server
 		mu.Unlock()

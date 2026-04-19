@@ -12,6 +12,7 @@
       :errors="errors"
       :submitting="isSubmitting"
       :vendors="vendors"
+      @cancel="handleCancel"
       @submit="handleSubmit"
     />
   </div>
@@ -20,6 +21,7 @@
 <script setup lang="ts">
 import { ElMessage } from "element-plus";
 import { onMounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 
 import { createInvoice } from "@/api/modules/invoice";
 import { useVendorStore } from "@/stores/vendor";
@@ -44,6 +46,8 @@ const vendors = ref<VendorRecord[]>([]);
 const isSubmitting = ref(false);
 const statusMessage = ref("");
 const errorMessage = ref("");
+const route = useRoute();
+const router = useRouter();
 const vendorStore = useVendorStore();
 
 async function loadVendorList() {
@@ -84,6 +88,10 @@ async function handleSubmit() {
   } finally {
     isSubmitting.value = false;
   }
+}
+
+function handleCancel(): void {
+  router.push({ path: "/invoices", query: route.query });
 }
 
 onMounted(loadVendorList);

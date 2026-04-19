@@ -2,7 +2,6 @@
   <div class="card content-box invoice-form-card">
     <div class="panel-card__header invoice-form-card__header">
       <span>發票資料</span>
-      <RouterLink class="panel-card__link" to="/invoices">返回發票列表</RouterLink>
     </div>
     <el-form label-position="top" class="geeker-form" @submit.prevent="$emit('submit')">
       <div class="form-grid geeker-form-grid">
@@ -19,7 +18,7 @@
         </el-form-item>
 
         <el-form-item label="發票號碼" :error="errors.invoiceNumber">
-          <el-input :model-value="form.invoiceNumber" clearable @update:model-value="handleInvoiceNumberInput" />
+          <el-input :model-value="form.invoiceNumber" placeholder="XY-12345678" clearable @update:model-value="handleInvoiceNumberInput" />
         </el-form-item>
 
         <el-form-item label="金額">
@@ -60,6 +59,7 @@
       </div>
 
       <div class="form-actions geeker-form-actions">
+        <el-button @click="$emit('cancel')">取消</el-button>
         <el-button type="primary" :loading="submitting" native-type="submit">建立發票</el-button>
       </div>
     </el-form>
@@ -67,8 +67,6 @@
 </template>
 
 <script setup lang="ts">
-import { RouterLink } from "vue-router";
-
 import type { InvoiceFormErrors, InvoiceFormState } from "@/typings/business/invoice";
 import type { VendorRecord } from "@/typings/business/vendor";
 import { filterVendorOptions, sanitizeInvoiceNumber } from "@/utils/business/invoice";
@@ -82,39 +80,43 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   "update:form": [value: InvoiceFormState];
+  cancel: [];
   submit: [];
 }>();
 
-function updateField<Key extends keyof InvoiceFormState>(field: Key, value: InvoiceFormState[Key]) {
+function emitFormUpdate(patch: Partial<InvoiceFormState>): void {
   emit("update:form", {
     ...props.form,
-    [field]: value
+    ...patch
   });
 }
 
-function handleVendorInput(value: string) {
+function updateField<Key extends keyof InvoiceFormState>(field: Key, value: InvoiceFormState[Key]): void {
+  emitFormUpdate({ [field]: value } as Pick<InvoiceFormState, Key>);
+}
+
+function handleVendorInput(value: string): void {
   const selectedVendor = props.vendors.find((vendor) => vendor.id === props.form.vendorId);
+  const keepSelectedVendor = selectedVendor?.name === value;
 
-  emit("update:form", {
-    ...props.form,
+  emitFormUpdate({
     vendor: value,
-    vendorId: selectedVendor?.name === value ? props.form.vendorId : ""
+    vendorId: keepSelectedVendor ? props.form.vendorId : ""
   });
 }
 
-function handleInvoiceNumberInput(value: string) {
+function handleInvoiceNumberInput(value: string): void {
   updateField("invoiceNumber", sanitizeInvoiceNumber(value));
 }
 
-function handleVendorSelect(vendor: VendorRecord) {
-  emit("update:form", {
-    ...props.form,
+function handleVendorSelect(vendor: VendorRecord): void {
+  emitFormUpdate({
     vendor: vendor.name,
     vendorId: vendor.id
   });
 }
 
-function queryVendorSuggestions(keyword: string, callback: (vendors: VendorRecord[]) => void) {
+function queryVendorSuggestions(keyword: string, callback: (vendors: VendorRecord[]) => void): void {
   callback(filterVendorOptions(props.vendors, keyword));
 }
 </script>

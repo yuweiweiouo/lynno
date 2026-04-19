@@ -3,7 +3,7 @@ export function validateVendorName(name: string) {
 }
 
 export function buildVendorSuccessMessage(mode: "create" | "update") {
-  return mode === "create" ? "廠商建立成功" : "廠商名稱已更新";
+  return mode === "create" ? "廠商建立成功" : "廠商資料已更新";
 }
 
 export function buildVendorDeleteMessage(count: number) {

@@ -9,7 +9,7 @@ describe("vendor helpers", () => {
 
   it("builds create and update success messages", () => {
     expect(buildVendorSuccessMessage("create")).toBe("廠商建立成功");
-    expect(buildVendorSuccessMessage("update")).toBe("廠商名稱已更新");
+    expect(buildVendorSuccessMessage("update")).toBe("廠商資料已更新");
   });
 
   it("builds the delete message", () => {

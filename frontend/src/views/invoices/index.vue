@@ -10,9 +10,9 @@
     <InvoiceFilters v-model="filters" :vendor-options="vendors" @reset="resetFilters" />
 
     <div class="card table-main">
-      <div class="table-header">
-        <div class="header-button-lf">
-          <el-button type="primary" @click="router.push('/invoices/create')">新增發票</el-button>
+        <div class="table-header">
+          <div class="header-button-lf">
+          <el-button type="primary" @click="openCreateInvoice">新增發票</el-button>
           <el-button v-if="selectedInvoices.length" type="danger" @click="handleBatchDelete">批次刪除</el-button>
         </div>
         <div class="header-button-ri">
@@ -90,7 +90,7 @@ import { Refresh } from "@element-plus/icons-vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import type { TableColumnCtx, TableInstance } from "element-plus";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 
 import { deleteInvoice, listInvoices } from "@/api/modules/invoice";
 import { useVendorStore } from "@/stores/vendor";
@@ -108,6 +108,7 @@ import {
 import InvoiceFilters from "./components/InvoiceFilters.vue";
 import { invoiceColumns } from "./components/invoiceColumns";
 
+const route = useRoute();
 const router = useRouter();
 const tableRef = ref<TableInstance | null>(null);
 const vendorStore = useVendorStore();
@@ -122,6 +123,111 @@ const pageSizeOptions = [50, 100, 500, 1000];
 const isLoading = ref(true);
 const errorMessage = ref("");
 const statusMessage = ref("");
+
+function readQueryValue(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function readMonthRange(start: string, end: string): string[] {
+  return [start, end].filter(Boolean);
+}
+
+function buildInvoiceListQuery(): Record<string, string> {
+  const query: Record<string, string> = {
+    sortOption: filters.value.sortOption,
+    currentPage: String(currentPage.value),
+    pageSize: String(pageSize.value)
+  };
+
+  if (filters.value.keyword) {
+    query.keyword = filters.value.keyword;
+  }
+
+  if (filters.value.vendorId) {
+    query.vendorId = filters.value.vendorId;
+  }
+
+  if (filters.value.invoicedMonthRange[0]) {
+    query.invoicedMonthStart = filters.value.invoicedMonthRange[0];
+  }
+
+  if (filters.value.invoicedMonthRange[1]) {
+    query.invoicedMonthEnd = filters.value.invoicedMonthRange[1];
+  }
+
+  if (filters.value.paidMonthRange[0]) {
+    query.paidMonthStart = filters.value.paidMonthRange[0];
+  }
+
+  if (filters.value.paidMonthRange[1]) {
+    query.paidMonthEnd = filters.value.paidMonthRange[1];
+  }
+
+  if (filters.value.createdMonthRange[0]) {
+    query.createdMonthStart = filters.value.createdMonthRange[0];
+  }
+
+  if (filters.value.createdMonthRange[1]) {
+    query.createdMonthEnd = filters.value.createdMonthRange[1];
+  }
+
+  return query;
+}
+
+function initializeStateFromQuery(): boolean {
+  const defaultFilters = createDefaultInvoiceFilters();
+  const keyword = readQueryValue(route.query.keyword);
+  const vendorId = readQueryValue(route.query.vendorId);
+  const sortOption = readQueryValue(route.query.sortOption);
+  const currentPageQuery = Number.parseInt(readQueryValue(route.query.currentPage), 10);
+  const pageSizeQuery = Number.parseInt(readQueryValue(route.query.pageSize), 10);
+  const nextFilters: InvoiceListFilters = {
+    ...defaultFilters,
+    keyword,
+    vendorId,
+    invoicedMonthRange: readMonthRange(
+      readQueryValue(route.query.invoicedMonthStart),
+      readQueryValue(route.query.invoicedMonthEnd)
+    ),
+    paidMonthRange: readMonthRange(readQueryValue(route.query.paidMonthStart), readQueryValue(route.query.paidMonthEnd)),
+    createdMonthRange: readMonthRange(
+      readQueryValue(route.query.createdMonthStart),
+      readQueryValue(route.query.createdMonthEnd)
+    ),
+    sortOption:
+      sortOption === "created-asc" ||
+      sortOption === "created-desc" ||
+      sortOption === "price-asc" ||
+      sortOption === "price-desc" ||
+      sortOption === "date-asc" ||
+      sortOption === "date-desc" ||
+      sortOption === "paid-asc" ||
+      sortOption === "paid-desc"
+        ? sortOption
+        : defaultFilters.sortOption
+  };
+  const hasPersistedState = Object.keys(route.query).length > 0;
+
+  if (!hasPersistedState) {
+    return false;
+  }
+
+  filters.value = nextFilters;
+
+  if (Number.isInteger(currentPageQuery) && currentPageQuery > 0) {
+    currentPage.value = currentPageQuery;
+  }
+
+  if (Number.isInteger(pageSizeQuery) && pageSizeOptions.includes(pageSizeQuery)) {
+    pageSize.value = pageSizeQuery;
+  }
+
+  return true;
+}
+
+function syncQueryState(): void {
+  router.replace({ query: buildInvoiceListQuery() });
+}
 
 const filteredInvoices = computed(() => filterAndSortInvoices(invoices.value, vendors.value, filters.value));
 const paginatedInvoices = computed(() => {
@@ -138,6 +244,10 @@ function clearTableSelection() {
 
 function columnLabel(key: string) {
   return invoiceColumns.find(column => column.key === key)?.label ?? key;
+}
+
+function openCreateInvoice(): void {
+  router.push({ path: "/invoices/create", query: buildInvoiceListQuery() });
 }
 
 async function loadInvoiceList() {
@@ -247,8 +357,51 @@ async function handleBatchDelete() {
   }
 }
 
+const hasPersistedState = initializeStateFromQuery();
+
 onMounted(async () => {
   await Promise.all([loadInvoiceList(), loadVendorList()]);
+
+  if (hasPersistedState) {
+    nextTick(() => {
+      if (filters.value.sortOption === "created-asc") {
+        tableRef.value?.sort("created", "ascending");
+        return;
+      }
+
+      if (filters.value.sortOption === "price-desc") {
+        tableRef.value?.sort("price", "descending");
+        return;
+      }
+
+      if (filters.value.sortOption === "price-asc") {
+        tableRef.value?.sort("price", "ascending");
+        return;
+      }
+
+      if (filters.value.sortOption === "date-desc") {
+        tableRef.value?.sort("invoicedAt", "descending");
+        return;
+      }
+
+      if (filters.value.sortOption === "date-asc") {
+        tableRef.value?.sort("invoicedAt", "ascending");
+        return;
+      }
+
+      if (filters.value.sortOption === "paid-desc") {
+        tableRef.value?.sort("paidAt", "descending");
+        return;
+      }
+
+      if (filters.value.sortOption === "paid-asc") {
+        tableRef.value?.sort("paidAt", "ascending");
+        return;
+      }
+
+      tableRef.value?.sort("created", "descending");
+    });
+  }
 });
 
 watch(filteredInvoices, invoicesOnPage => {
@@ -264,6 +417,7 @@ watch(
   () => {
     currentPage.value = 1;
     clearTableSelection();
+    syncQueryState();
   },
   { deep: true }
 );
@@ -271,9 +425,11 @@ watch(
 watch(pageSize, () => {
   currentPage.value = 1;
   clearTableSelection();
+  syncQueryState();
 });
 
 watch(currentPage, () => {
   clearTableSelection();
+  syncQueryState();
 });
 </script>

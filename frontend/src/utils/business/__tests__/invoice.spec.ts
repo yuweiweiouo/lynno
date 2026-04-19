@@ -12,14 +12,14 @@ import type { InvoiceRecord } from "@/typings/business/invoice";
 import type { VendorRecord } from "@/typings/business/vendor";
 
 const vendors: VendorRecord[] = [
-  { id: "vendor-1", name: "Acme", created: "2026-03-01T10:00:00.000Z" },
-  { id: "vendor-2", name: "Beta Co", created: "2026-03-02T10:00:00.000Z" }
+  { id: "vendor-1", name: "Acme", isVip: false, created: "2026-03-01T10:00:00.000Z" },
+  { id: "vendor-2", name: "Beta Co", isVip: false, created: "2026-03-02T10:00:00.000Z" }
 ];
 
 const invoices: InvoiceRecord[] = [
   {
     id: "inv-1",
-    vendor_id: "vendor-2",
+    vendor: "vendor-2",
     invoiceNumber: "INV-002",
     price: 300,
     invoicedAt: "2026-03-10",
@@ -28,7 +28,7 @@ const invoices: InvoiceRecord[] = [
   },
   {
     id: "inv-2",
-    vendor_id: "vendor-1",
+    vendor: "vendor-1",
     invoiceNumber: "INV-001",
     price: 1200,
     invoicedAt: "2026-03-31",
@@ -58,7 +58,7 @@ describe("invoice business helpers", () => {
     });
   });
 
-  it("builds payload with vendor_id, numeric price, and trimmed memo", () => {
+  it("builds payload with vendor, numeric price, and trimmed memo", () => {
     expect(
       buildInvoicePayload({
         vendor: " Acme ",
@@ -70,7 +70,7 @@ describe("invoice business helpers", () => {
         memo: "  已對帳  "
       })
     ).toEqual({
-      vendor_id: "vendor-1",
+      vendor: "vendor-1",
       invoiceNumber: "INV001",
       price: 500,
       invoicedAt: "2026-04-01",
@@ -107,7 +107,7 @@ describe("invoice business helpers", () => {
       extractInvoiceFormErrors({
         response: {
           data: {
-            vendor_id: { code: "validation_unknown_fetched_id", message: "Failed to find relation record." },
+            vendor: { code: "validation_unknown_fetched_id", message: "Failed to find relation record." },
             invoiceNumber: { code: "validation_invalid_format", message: "Invalid value format." },
             invoicedAt: { code: "validation_invalid_format", message: "Invalid value format." }
           }

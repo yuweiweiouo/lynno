@@ -10,6 +10,16 @@
       <el-form-item label="廠商名稱" :error="errorMessage">
         <el-input :model-value="name" clearable @update:model-value="$emit('update:name', $event)" />
       </el-form-item>
+
+      <el-form-item label="VIP 合約廠商">
+        <el-switch
+          :model-value="isVip"
+          inline-prompt
+          active-text="是"
+          inactive-text="否"
+          @update:model-value="$emit('update:isVip', $event)"
+        />
+      </el-form-item>
     </el-form>
 
     <template #footer>
@@ -28,6 +38,7 @@ defineProps<{
   modelValue: boolean;
   mode: "create" | "update";
   name: string;
+  isVip: boolean;
   submitting: boolean;
   errorMessage: string;
 }>();
@@ -35,6 +46,7 @@ defineProps<{
 defineEmits<{
   "update:modelValue": [value: boolean];
   "update:name": [value: string];
+  "update:isVip": [value: boolean];
   close: [];
   submit: [];
 }>();

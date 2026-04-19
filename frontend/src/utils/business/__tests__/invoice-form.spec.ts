@@ -4,8 +4,8 @@ import { filterVendorOptions, resetInvoiceFormState, sanitizeInvoiceNumber, vali
 import type { VendorRecord } from "@/typings/business/vendor";
 
 const vendors: VendorRecord[] = [
-  { id: "vendor-1", name: "Acme", created: "2026-03-01T10:00:00.000Z" },
-  { id: "vendor-2", name: "Beta Co", created: "2026-03-02T10:00:00.000Z" }
+  { id: "vendor-1", name: "Acme", isVip: false, created: "2026-03-01T10:00:00.000Z" },
+  { id: "vendor-2", name: "Beta Co", isVip: false, created: "2026-03-02T10:00:00.000Z" }
 ];
 
 describe("invoice form helpers", () => {

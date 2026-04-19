@@ -13,11 +13,19 @@ import type { VendorRecord } from "@/typings/business/vendor";
 
 export const FIELD_LABELS: Record<string, string> = {
   vendor: "廠商",
-  vendor_id: "廠商",
+  isVip: "VIP 合約廠商",
   invoiceNumber: "發票號碼",
+  chequeNumber: "支票號碼",
+  salesOrderNumber: "銷貨單號",
+  invoices: "綁定發票",
   price: "金額",
+  amount: "金額",
   invoicedAt: "開立日期",
   paidAt: "付款日期",
+  depositedAt: "兌現日",
+  postedAt: "入帳日期",
+  soldAt: "銷貨日期",
+  startedAt: "生效日",
   memo: "備註"
 };
 
@@ -74,7 +82,7 @@ export function formatCurrency(value?: number) {
 }
 
 export function resolveInvoiceVendorName(invoice: InvoiceRecord, vendors: VendorRecord[]) {
-  return vendors.find((vendor) => vendor.id === invoice.vendor_id)?.name || "";
+  return vendors.find((vendor) => vendor.id === invoice.vendor)?.name || "";
 }
 
 export function filterVendorOptions(vendors: VendorRecord[], keyword: string) {
@@ -107,7 +115,7 @@ export function hasInvoiceFormErrors(errors: InvoiceFormErrors) {
 
 export function buildInvoicePayload(state: InvoiceFormState) {
   const payload: InvoicePayload = {
-    vendor_id: state.vendorId.trim(),
+    vendor: state.vendorId.trim(),
     invoiceNumber: sanitizeInvoiceNumber(state.invoiceNumber.trim()),
     invoicedAt: state.invoicedAt,
     paidAt: state.paidAt
@@ -191,9 +199,7 @@ export function extractInvoiceFormErrors(error: unknown): Partial<InvoiceFormErr
     return {};
   }
 
-  const vendorError =
-    formatFieldValidationMessage("vendor_id", responseData.vendor_id as RecordFieldError) ||
-    formatFieldValidationMessage("vendor", responseData.vendor as RecordFieldError);
+  const vendorError = formatFieldValidationMessage("vendor", responseData.vendor as RecordFieldError);
 
   return {
     vendor: vendorError,
@@ -321,7 +327,7 @@ export function filterAndSortInvoices(
         invoice.invoiceNumber.toLowerCase().includes(normalizedKeyword) ||
         (invoice.memo ?? "").toLowerCase().includes(normalizedKeyword);
 
-      const matchesVendor = !filters.vendorId || invoice.vendor_id === filters.vendorId;
+      const matchesVendor = !filters.vendorId || invoice.vendor === filters.vendorId;
       const matchesInvoicedDate = monthRangeIncludes(invoice.invoicedAt.slice(0, 7), filters.invoicedMonthRange);
       const matchesPaidDate = monthRangeIncludes(invoice.paidAt.slice(0, 7), filters.paidMonthRange);
       const matchesCreatedDate = monthRangeIncludes(invoice.created.slice(0, 7), filters.createdMonthRange);

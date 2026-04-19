@@ -65,7 +65,7 @@ export function buildPaymentMonthlyReport(invoices: InvoiceRecord[], filters: Pa
       return;
     }
 
-    if (filters.vendorId && invoice.vendor_id !== filters.vendorId) {
+    if (filters.vendorId && invoice.vendor !== filters.vendorId) {
       return;
     }
 
@@ -133,7 +133,7 @@ export function buildPaymentMonthlyChartOption(
           const paidMonth = invoice.paidAt.slice(0, 7);
           return paidMonth >= startMonth && paidMonth <= endMonth;
         })
-        .map(invoice => invoice.vendor_id)
+        .map(invoice => invoice.vendor)
     )
   );
 
@@ -158,7 +158,7 @@ export function buildPaymentMonthlyChartOption(
       },
       data: months.map(month =>
         invoices
-          .filter(invoice => invoice.vendor_id === vendorId && invoice.paidAt.slice(0, 7) === month)
+          .filter(invoice => invoice.vendor === vendorId && invoice.paidAt.slice(0, 7) === month)
           .reduce((total, invoice) => total + (invoice.price ?? 0), 0)
       )
     };

@@ -13,6 +13,8 @@ import (
 	"github.com/pocketbase/pocketbase"
 	"github.com/pocketbase/pocketbase/apis"
 	"github.com/pocketbase/pocketbase/core"
+	"github.com/pocketbase/pocketbase/plugins/jsvm"
+	"github.com/pocketbase/pocketbase/plugins/migratecmd"
 	toolrouter "github.com/pocketbase/pocketbase/tools/router"
 	"github.com/spf13/cobra"
 
@@ -58,6 +60,18 @@ func NewPocketBaseApp(cfg config.Config) *pocketbase.PocketBase {
 		HideStartBanner: true,
 		DefaultDataDir:  cfg.DataDir,
 	})
+	migrationsDir := filepath.Join(app.DataDir(), "../pb_migrations")
+
+	// 沿用既有 pb_migrations JS migration 結構，並在集合變更時自動產生 migration。
+	jsvm.MustRegister(app, jsvm.Config{
+		MigrationsDir: migrationsDir,
+	})
+	migratecmd.MustRegister(app, app.RootCmd, migratecmd.Config{
+		Dir:          migrationsDir,
+		TemplateLang: migratecmd.TemplateLangJS,
+		Automigrate:  true,
+	})
+
 	app.RootCmd.SetArgs([]string{"serve", "--http", cfg.HTTPAddr})
 
 	app.OnServe().BindFunc(func(se *core.ServeEvent) error {

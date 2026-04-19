@@ -15,6 +15,69 @@ export const staticRouter: RouteRecordRaw[] = [
         }
       },
       {
+        path: "vip-vendors",
+        name: "vip-vendor-management",
+        component: () => import("@/views/vip-vendors/index.vue"),
+        meta: {
+          title: "VIP 合約廠商",
+          menu: true
+        }
+      },
+      {
+        path: "vip-vendors/contracts/create",
+        name: "vip-contract-create",
+        component: () => import("@/views/vip-vendors/contracts/create.vue"),
+        meta: {
+          title: "建立合約",
+          menu: false
+        }
+      },
+      {
+        path: "vip-vendors/contracts/:id/edit",
+        name: "vip-contract-edit",
+        component: () => import("@/views/vip-vendors/contracts/edit.vue"),
+        meta: {
+          title: "編輯合約",
+          menu: false
+        }
+      },
+      {
+        path: "vip-vendors/cheques/create",
+        name: "vip-cheque-create",
+        component: () => import("@/views/vip-vendors/cheques/create.vue"),
+        meta: {
+          title: "建立支票",
+          menu: false
+        }
+      },
+      {
+        path: "vip-vendors/cheques/:id/edit",
+        name: "vip-cheque-edit",
+        component: () => import("@/views/vip-vendors/cheques/edit.vue"),
+        meta: {
+          title: "編輯支票",
+          menu: false
+        }
+      },
+      {
+        path: "vip-vendors/sales-orders/create",
+        name: "vip-sales-order-create",
+        component: () => import("@/views/vip-vendors/sales-orders/create.vue"),
+        meta: {
+          title: "建立銷貨單",
+          menu: false
+        }
+      },
+      {
+        path: "vip-vendors/sales-orders/:id/edit",
+        name: "vip-sales-order-edit",
+        component: () => import("@/views/vip-vendors/sales-orders/edit.vue"),
+        meta: {
+          title: "編輯銷貨單",
+          menu: false
+        }
+      },
+      {
         path: "invoices",
         name: "invoice-management",
         component: () => import("@/views/invoices/index.vue"),

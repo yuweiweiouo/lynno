@@ -5,14 +5,14 @@ import type { InvoiceRecord } from "@/typings/business/invoice";
 import type { VendorRecord } from "@/typings/business/vendor";
 
 const vendors: VendorRecord[] = [
-  { id: "vendor-1", name: "Acme", created: "2026-03-01T10:00:00.000Z" },
-  { id: "vendor-2", name: "Beta Co", created: "2026-03-02T10:00:00.000Z" }
+  { id: "vendor-1", name: "Acme", isVip: false, created: "2026-03-01T10:00:00.000Z" },
+  { id: "vendor-2", name: "Beta Co", isVip: false, created: "2026-03-02T10:00:00.000Z" }
 ];
 
 const invoices: InvoiceRecord[] = [
   {
     id: "inv-1",
-    vendor_id: "vendor-2",
+    vendor: "vendor-2",
     invoiceNumber: "INV-002",
     price: 300,
     invoicedAt: "2026-03-10",
@@ -21,7 +21,7 @@ const invoices: InvoiceRecord[] = [
   },
   {
     id: "inv-2",
-    vendor_id: "vendor-1",
+    vendor: "vendor-1",
     invoiceNumber: "INV-001",
     price: 1200,
     invoicedAt: "2026-03-31",

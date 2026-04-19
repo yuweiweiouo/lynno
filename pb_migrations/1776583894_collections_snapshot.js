@@ -7,6 +7,7 @@ migrate((app) => {
       "fields": [
         {
           "autogeneratePattern": "[a-z0-9]{15}",
+          "help": "",
           "hidden": false,
           "id": "text3208210256",
           "max": 15,
@@ -21,6 +22,7 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": false,
           "id": "text455797646",
           "max": 0,
@@ -35,6 +37,7 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": false,
           "id": "text127846527",
           "max": 0,
@@ -49,6 +52,7 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": false,
           "id": "text1582905952",
           "max": 0,
@@ -99,6 +103,7 @@ migrate((app) => {
       "fields": [
         {
           "autogeneratePattern": "[a-z0-9]{15}",
+          "help": "",
           "hidden": false,
           "id": "text3208210256",
           "max": 15,
@@ -113,6 +118,7 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": false,
           "id": "text455797646",
           "max": 0,
@@ -127,6 +133,7 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": false,
           "id": "text127846527",
           "max": 0,
@@ -141,6 +148,7 @@ migrate((app) => {
         },
         {
           "cost": 8,
+          "help": "",
           "hidden": true,
           "id": "password901924565",
           "max": 0,
@@ -154,6 +162,7 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": true,
           "id": "text3866985172",
           "max": 0,
@@ -204,6 +213,7 @@ migrate((app) => {
       "fields": [
         {
           "autogeneratePattern": "[a-z0-9]{15}",
+          "help": "",
           "hidden": false,
           "id": "text3208210256",
           "max": 15,
@@ -218,6 +228,7 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": false,
           "id": "text455797646",
           "max": 0,
@@ -232,6 +243,7 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": false,
           "id": "text127846527",
           "max": 0,
@@ -246,6 +258,7 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": false,
           "id": "text2462348188",
           "max": 0,
@@ -260,6 +273,7 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": false,
           "id": "text1044722854",
           "max": 0,
@@ -311,6 +325,7 @@ migrate((app) => {
       "fields": [
         {
           "autogeneratePattern": "[a-z0-9]{15}",
+          "help": "",
           "hidden": false,
           "id": "text3208210256",
           "max": 15,
@@ -325,6 +340,7 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": false,
           "id": "text455797646",
           "max": 0,
@@ -339,6 +355,7 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": false,
           "id": "text127846527",
           "max": 0,
@@ -353,6 +370,7 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": false,
           "id": "text4228609354",
           "max": 0,
@@ -421,6 +439,7 @@ migrate((app) => {
       "fields": [
         {
           "autogeneratePattern": "[a-z0-9]{15}",
+          "help": "",
           "hidden": false,
           "id": "text3208210256",
           "max": 15,
@@ -435,6 +454,7 @@ migrate((app) => {
         },
         {
           "cost": 0,
+          "help": "",
           "hidden": true,
           "id": "password901924565",
           "max": 0,
@@ -448,6 +468,7 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "[a-zA-Z0-9]{50}",
+          "help": "",
           "hidden": true,
           "id": "text2504183744",
           "max": 60,
@@ -462,6 +483,7 @@ migrate((app) => {
         },
         {
           "exceptDomains": null,
+          "help": "",
           "hidden": false,
           "id": "email3885137012",
           "name": "email",
@@ -472,6 +494,7 @@ migrate((app) => {
           "type": "email"
         },
         {
+          "help": "",
           "hidden": false,
           "id": "bool1547992806",
           "name": "emailVisibility",
@@ -481,6 +504,7 @@ migrate((app) => {
           "type": "bool"
         },
         {
+          "help": "",
           "hidden": false,
           "id": "bool256245529",
           "name": "verified",
@@ -575,6 +599,7 @@ migrate((app) => {
       "fields": [
         {
           "autogeneratePattern": "[a-z0-9]{15}",
+          "help": "",
           "hidden": false,
           "id": "text3208210256",
           "max": 15,
@@ -588,33 +613,22 @@ migrate((app) => {
           "type": "text"
         },
         {
-          "cascadeDelete": false,
-          "collectionId": "pbc_3258011320",
-          "hidden": false,
-          "id": "relation4127452787",
-          "maxSelect": 1,
-          "minSelect": 0,
-          "name": "vendor_id",
-          "presentable": false,
-          "required": true,
-          "system": false,
-          "type": "relation"
-        },
-        {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": false,
           "id": "text765886983",
           "max": 0,
           "min": 0,
           "name": "invoiceNumber",
           "pattern": "^[A-Z]{2}\\d{8}$",
-          "presentable": false,
+          "presentable": true,
           "primaryKey": false,
           "required": true,
           "system": false,
           "type": "text"
         },
         {
+          "help": "",
           "hidden": false,
           "id": "number3402113753",
           "max": null,
@@ -627,6 +641,7 @@ migrate((app) => {
           "type": "number"
         },
         {
+          "help": "",
           "hidden": false,
           "id": "date1022644031",
           "max": "",
@@ -638,6 +653,7 @@ migrate((app) => {
           "type": "date"
         },
         {
+          "help": "",
           "hidden": false,
           "id": "date2840126091",
           "max": "",
@@ -650,6 +666,7 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": false,
           "id": "text2873790506",
           "max": 0,
@@ -681,13 +698,27 @@ migrate((app) => {
           "presentable": false,
           "system": false,
           "type": "autodate"
+        },
+        {
+          "cascadeDelete": false,
+          "collectionId": "pbc_3258011320",
+          "help": "",
+          "hidden": false,
+          "id": "relation4127452787",
+          "maxSelect": 1,
+          "minSelect": 0,
+          "name": "vendor",
+          "presentable": false,
+          "required": true,
+          "system": false,
+          "type": "relation"
         }
       ],
       "id": "pbc_20342958",
       "indexes": [
         "CREATE INDEX `idx_79y6tat08Q` ON `invoice` (`invoicedAt`)",
         "CREATE UNIQUE INDEX `idx_i21XFJyaT6` ON `invoice` (`invoiceNumber`)",
-        "CREATE INDEX `idx_4xsbHwYTh9` ON `invoice` (`vendor_id`)",
+        "CREATE INDEX `idx_4xsbHwYTh9` ON `invoice` (`vendor`)",
         "CREATE INDEX `idx_HjZz8tofHH` ON `invoice` (`paidAt`)",
         "CREATE INDEX `idx_700IuUc1kn` ON `invoice` (`created`)"
       ],
@@ -704,6 +735,7 @@ migrate((app) => {
       "fields": [
         {
           "autogeneratePattern": "[a-z0-9]{15}",
+          "help": "",
           "hidden": false,
           "id": "text3208210256",
           "max": 15,
@@ -718,17 +750,28 @@ migrate((app) => {
         },
         {
           "autogeneratePattern": "",
+          "help": "",
           "hidden": false,
           "id": "text1579384326",
           "max": 0,
           "min": 0,
           "name": "name",
           "pattern": "",
-          "presentable": false,
+          "presentable": true,
           "primaryKey": false,
           "required": false,
           "system": false,
           "type": "text"
+        },
+        {
+          "help": "",
+          "hidden": false,
+          "id": "bool123981802",
+          "name": "isVip",
+          "presentable": false,
+          "required": false,
+          "system": false,
+          "type": "bool"
         },
         {
           "hidden": false,
@@ -757,6 +800,349 @@ migrate((app) => {
       ],
       "listRule": "",
       "name": "vendor",
+      "system": false,
+      "type": "base",
+      "updateRule": "",
+      "viewRule": ""
+    },
+    {
+      "createRule": "",
+      "deleteRule": "",
+      "fields": [
+        {
+          "autogeneratePattern": "[a-z0-9]{15}",
+          "help": "",
+          "hidden": false,
+          "id": "text3208210256",
+          "max": 15,
+          "min": 15,
+          "name": "id",
+          "pattern": "^[a-z0-9]+$",
+          "presentable": false,
+          "primaryKey": true,
+          "required": true,
+          "system": true,
+          "type": "text"
+        },
+        {
+          "autogeneratePattern": "",
+          "help": "",
+          "hidden": false,
+          "id": "text3198052866",
+          "max": 0,
+          "min": 0,
+          "name": "chequeNumber",
+          "pattern": "",
+          "presentable": true,
+          "primaryKey": false,
+          "required": false,
+          "system": false,
+          "type": "text"
+        },
+        {
+          "help": "",
+          "hidden": false,
+          "id": "number2392944706",
+          "max": null,
+          "min": 0,
+          "name": "amount",
+          "onlyInt": false,
+          "presentable": false,
+          "required": true,
+          "system": false,
+          "type": "number"
+        },
+        {
+          "help": "",
+          "hidden": false,
+          "id": "date853919962",
+          "max": "",
+          "min": "",
+          "name": "depositedAt",
+          "presentable": false,
+          "required": false,
+          "system": false,
+          "type": "date"
+        },
+        {
+          "help": "",
+          "hidden": false,
+          "id": "date3359958073",
+          "max": "",
+          "min": "",
+          "name": "postedAt",
+          "presentable": false,
+          "required": false,
+          "system": false,
+          "type": "date"
+        },
+        {
+          "autogeneratePattern": "",
+          "help": "",
+          "hidden": false,
+          "id": "text2873790506",
+          "max": 0,
+          "min": 0,
+          "name": "memo",
+          "pattern": "",
+          "presentable": false,
+          "primaryKey": false,
+          "required": false,
+          "system": false,
+          "type": "text"
+        },
+        {
+          "hidden": false,
+          "id": "autodate2990389176",
+          "name": "created",
+          "onCreate": true,
+          "onUpdate": false,
+          "presentable": false,
+          "system": false,
+          "type": "autodate"
+        },
+        {
+          "hidden": false,
+          "id": "autodate3332085495",
+          "name": "updated",
+          "onCreate": true,
+          "onUpdate": true,
+          "presentable": false,
+          "system": false,
+          "type": "autodate"
+        },
+        {
+          "cascadeDelete": false,
+          "collectionId": "pbc_3258011320",
+          "help": "",
+          "hidden": false,
+          "id": "relation4112659446",
+          "maxSelect": 1,
+          "minSelect": 0,
+          "name": "vendor",
+          "presentable": false,
+          "required": true,
+          "system": false,
+          "type": "relation"
+        }
+      ],
+      "id": "pbc_2544402599",
+      "indexes": [
+        "CREATE UNIQUE INDEX `idx_AQwFrtrHdu` ON `cheque` (`chequeNumber`)",
+        "CREATE INDEX `idx_nOgU1nUGzE` ON `cheque` (`vendor`)"
+      ],
+      "listRule": "",
+      "name": "cheque",
+      "system": false,
+      "type": "base",
+      "updateRule": "",
+      "viewRule": ""
+    },
+    {
+      "createRule": "",
+      "deleteRule": "",
+      "fields": [
+        {
+          "autogeneratePattern": "[a-z0-9]{15}",
+          "help": "",
+          "hidden": false,
+          "id": "text3208210256",
+          "max": 15,
+          "min": 15,
+          "name": "id",
+          "pattern": "^[a-z0-9]+$",
+          "presentable": false,
+          "primaryKey": true,
+          "required": true,
+          "system": true,
+          "type": "text"
+        },
+        {
+          "autogeneratePattern": "",
+          "help": "",
+          "hidden": false,
+          "id": "text919254895",
+          "max": 0,
+          "min": 0,
+          "name": "salesOrderNumber",
+          "pattern": "",
+          "presentable": true,
+          "primaryKey": false,
+          "required": true,
+          "system": false,
+          "type": "text"
+        },
+        {
+          "help": "",
+          "hidden": false,
+          "id": "number2392944706",
+          "max": null,
+          "min": 0,
+          "name": "amount",
+          "onlyInt": false,
+          "presentable": false,
+          "required": false,
+          "system": false,
+          "type": "number"
+        },
+        {
+          "help": "",
+          "hidden": false,
+          "id": "date2805128822",
+          "max": "",
+          "min": "",
+          "name": "soldAt",
+          "presentable": false,
+          "required": false,
+          "system": false,
+          "type": "date"
+        },
+        {
+          "cascadeDelete": false,
+          "collectionId": "pbc_20342958",
+          "help": "",
+          "hidden": false,
+          "id": "relation1781477269",
+          "maxSelect": 999,
+          "minSelect": 0,
+          "name": "invoices",
+          "presentable": false,
+          "required": false,
+          "system": false,
+          "type": "relation"
+        },
+        {
+          "hidden": false,
+          "id": "autodate2990389176",
+          "name": "created",
+          "onCreate": true,
+          "onUpdate": false,
+          "presentable": false,
+          "system": false,
+          "type": "autodate"
+        },
+        {
+          "hidden": false,
+          "id": "autodate3332085495",
+          "name": "updated",
+          "onCreate": true,
+          "onUpdate": true,
+          "presentable": false,
+          "system": false,
+          "type": "autodate"
+        },
+        {
+          "cascadeDelete": false,
+          "collectionId": "pbc_3258011320",
+          "help": "",
+          "hidden": false,
+          "id": "relation4112659446",
+          "maxSelect": 1,
+          "minSelect": 0,
+          "name": "vendor",
+          "presentable": false,
+          "required": true,
+          "system": false,
+          "type": "relation"
+        }
+      ],
+      "id": "pbc_4087087450",
+      "indexes": [
+        "CREATE INDEX `idx_s3gt9Md8aP` ON `sales_order` (`salesOrderNumber`)",
+        "CREATE INDEX `idx_WdjR61f0xt` ON `sales_order` (`vendor`)"
+      ],
+      "listRule": "",
+      "name": "sales_order",
+      "system": false,
+      "type": "base",
+      "updateRule": "",
+      "viewRule": ""
+    },
+    {
+      "createRule": "",
+      "deleteRule": "",
+      "fields": [
+        {
+          "autogeneratePattern": "[a-z0-9]{15}",
+          "help": "",
+          "hidden": false,
+          "id": "text3208210256",
+          "max": 15,
+          "min": 15,
+          "name": "id",
+          "pattern": "^[a-z0-9]+$",
+          "presentable": false,
+          "primaryKey": true,
+          "required": true,
+          "system": true,
+          "type": "text"
+        },
+        {
+          "help": "",
+          "hidden": false,
+          "id": "number2392944706",
+          "max": null,
+          "min": 0,
+          "name": "amount",
+          "onlyInt": false,
+          "presentable": false,
+          "required": false,
+          "system": false,
+          "type": "number"
+        },
+        {
+          "help": "",
+          "hidden": false,
+          "id": "date2640869100",
+          "max": "",
+          "min": "",
+          "name": "startedAt",
+          "presentable": false,
+          "required": false,
+          "system": false,
+          "type": "date"
+        },
+        {
+          "hidden": false,
+          "id": "autodate2990389176",
+          "name": "created",
+          "onCreate": true,
+          "onUpdate": false,
+          "presentable": false,
+          "system": false,
+          "type": "autodate"
+        },
+        {
+          "hidden": false,
+          "id": "autodate3332085495",
+          "name": "updated",
+          "onCreate": true,
+          "onUpdate": true,
+          "presentable": false,
+          "system": false,
+          "type": "autodate"
+        },
+        {
+          "cascadeDelete": false,
+          "collectionId": "pbc_3258011320",
+          "help": "",
+          "hidden": false,
+          "id": "relation4112659446",
+          "maxSelect": 1,
+          "minSelect": 0,
+          "name": "vendor",
+          "presentable": false,
+          "required": true,
+          "system": false,
+          "type": "relation"
+        }
+      ],
+      "id": "pbc_2848026688",
+      "indexes": [
+        "CREATE INDEX `idx_r3od2HcAC4` ON `contract` (`vendor`)"
+      ],
+      "listRule": "",
+      "name": "contract",
       "system": false,
       "type": "base",
       "updateRule": "",

@@ -1,10 +1,11 @@
 /// <reference path="../pb_data/types.d.ts" />
 migrate((app) => {
-  const collection = app.findCollectionByNameOrId("pbc_20342958")
+  const collection = app.findCollectionByNameOrId("pbc_4087087450")
 
   // add field
-  collection.fields.addAt(6, new Field({
+  collection.fields.addAt(4, new Field({
     "autogeneratePattern": "",
+    "help": "",
     "hidden": false,
     "id": "text2873790506",
     "max": 0,
@@ -20,7 +21,7 @@ migrate((app) => {
 
   return app.save(collection)
 }, (app) => {
-  const collection = app.findCollectionByNameOrId("pbc_20342958")
+  const collection = app.findCollectionByNameOrId("pbc_4087087450")
 
   // remove field
   collection.fields.removeById("text2873790506")

@@ -37,6 +37,13 @@
             {{ row.name }}
           </template>
         </el-table-column>
+        <el-table-column :label="columnLabel('isVip')" min-width="140">
+          <template #default="{ row }">
+            <el-tag :type="row.isVip ? 'warning' : 'info'" effect="light">
+              {{ row.isVip ? "是" : "否" }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column :label="columnLabel('created')" min-width="180">
           <template #default="{ row }">
             {{ formatCreatedAt(row.created) }}
@@ -54,12 +61,14 @@
       :model-value="isDialogVisible"
       :mode="dialogMode"
       :name="dialogName"
+      :is-vip="dialogIsVip"
       :submitting="isSubmitting"
       :error-message="dialogError"
       @close="closeDialog"
       @submit="handleDialogSubmit"
       @update:model-value="isDialogVisible = $event"
       @update:name="dialogName = $event"
+      @update:is-vip="dialogIsVip = $event"
     />
   </div>
 </template>
@@ -84,6 +93,7 @@ const isLoading = ref(true);
 const isDialogVisible = ref(false);
 const dialogMode = ref<"create" | "update">("create");
 const dialogName = ref("");
+const dialogIsVip = ref(false);
 const dialogError = ref("");
 const activeVendorId = ref("");
 const isSubmitting = ref(false);
@@ -118,6 +128,7 @@ function toggleRowSelection(row: VendorRecord) {
 function openCreateDialog() {
   dialogMode.value = "create";
   dialogName.value = "";
+  dialogIsVip.value = false;
   dialogError.value = "";
   activeVendorId.value = "";
   isDialogVisible.value = true;
@@ -126,6 +137,7 @@ function openCreateDialog() {
 function openEditDialog(vendor: VendorRecord) {
   dialogMode.value = "update";
   dialogName.value = vendor.name;
+  dialogIsVip.value = vendor.isVip;
   dialogError.value = "";
   activeVendorId.value = vendor.id;
   isDialogVisible.value = true;
@@ -147,9 +159,9 @@ async function handleDialogSubmit() {
 
   try {
     if (dialogMode.value === "create") {
-      await createVendor({ name: dialogName.value.trim() });
+      await createVendor({ name: dialogName.value.trim(), isVip: dialogIsVip.value });
     } else {
-      await updateVendor(activeVendorId.value, { name: dialogName.value.trim() });
+      await updateVendor(activeVendorId.value, { name: dialogName.value.trim(), isVip: dialogIsVip.value });
     }
 
     vendorStore.invalidateVendors();

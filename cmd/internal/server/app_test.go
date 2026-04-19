@@ -264,6 +264,21 @@ func TestNewPocketBaseControllerDisablesCobraMousetrap(t *testing.T) {
 	}
 }
 
+func TestNewPocketBaseAppRegistersMigrateCommand(t *testing.T) {
+	cfg := config.Default()
+	cfg.DataDir = filepath.Join(t.TempDir(), "pb_data")
+
+	app := NewPocketBaseApp(cfg)
+
+	for _, cmd := range app.RootCmd.Commands() {
+		if cmd.Name() == "migrate" {
+			return
+		}
+	}
+
+	t.Fatal("migrate command not registered")
+}
+
 func TestBindPublicDirRouteServesIndexFile(t *testing.T) {
 	publicDir := t.TempDir()
 

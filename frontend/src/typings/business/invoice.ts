@@ -1,7 +1,7 @@
 import type { VendorRecord } from "./vendor";
 
 export type InvoicePayload = {
-  vendor_id: string;
+  vendor: string;
   invoiceNumber: string;
   invoicedAt: string;
   paidAt: string;

@@ -30,7 +30,6 @@
         <el-form-item label="金額" :error="errors.amount">
           <el-input-number
             :model-value="form.amount"
-            :min="0"
             :precision="0"
             :controls="false"
             placeholder="輸入金額"

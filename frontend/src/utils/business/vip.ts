@@ -310,7 +310,7 @@ export function validateSalesOrderForm(form: SalesOrderFormState): SalesOrderFor
   return {
     vendor: form.vendorId.trim() ? "" : "廠商為必填",
     salesOrderNumber: form.salesOrderNumber.trim() ? "" : "銷貨單號為必填",
-    amount: Number.isFinite(amount) && amount > 0 ? "" : "銷貨金額需大於 0",
+    amount: Number.isFinite(amount) ? "" : "銷貨金額為必填",
     invoiceIds: ""
   };
 }

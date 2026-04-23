@@ -230,6 +230,41 @@ describe("vip utils", () => {
     });
   });
 
+  it("allows negative sales order amount", () => {
+    expect(
+      validateSalesOrderForm({
+        vendor: "Alpha",
+        vendorId: "v1",
+        salesOrderNumber: "SO-11",
+        amount: -88,
+        soldAt: "2026-04-03",
+        memo: "",
+        invoiceIds: []
+      })
+    ).toEqual({
+      vendor: "",
+      salesOrderNumber: "",
+      amount: "",
+      invoiceIds: ""
+    });
+
+    expect(
+      buildSalesOrderPayload({
+        vendor: "Alpha",
+        vendorId: "v1",
+        salesOrderNumber: "SO-11",
+        amount: -88,
+        soldAt: "",
+        memo: "",
+        invoiceIds: []
+      })
+    ).toEqual({
+      salesOrderNumber: "SO-11",
+      amount: -88,
+      vendor: "v1"
+    });
+  });
+
   it("validates contract form amount", () => {
     expect(
       validateContractForm({

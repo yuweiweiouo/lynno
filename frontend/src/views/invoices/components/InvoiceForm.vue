@@ -1,7 +1,7 @@
 <template>
   <div class="card content-box invoice-form-card">
     <div class="panel-card__header invoice-form-card__header">
-      <span>發票資料</span>
+      <span>{{ title }}</span>
     </div>
     <el-form label-position="top" class="geeker-form" @submit.prevent="$emit('submit')">
       <div class="form-grid geeker-form-grid">
@@ -60,7 +60,7 @@
 
       <div class="form-actions geeker-form-actions">
         <el-button @click="$emit('cancel')">取消</el-button>
-        <el-button type="primary" :loading="submitting" native-type="submit">建立發票</el-button>
+        <el-button type="primary" :loading="submitting" native-type="submit">{{ submitText }}</el-button>
       </div>
     </el-form>
   </div>
@@ -72,6 +72,8 @@ import type { VendorRecord } from "@/typings/business/vendor";
 import { filterVendorOptions, sanitizeInvoiceNumber } from "@/utils/business/invoice";
 
 const props = defineProps<{
+  title: string;
+  submitText: string;
   form: InvoiceFormState;
   errors: InvoiceFormErrors;
   submitting: boolean;

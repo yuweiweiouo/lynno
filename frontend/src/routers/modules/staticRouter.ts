@@ -96,6 +96,15 @@ export const staticRouter: RouteRecordRaw[] = [
         }
       },
       {
+        path: "invoices/:id/edit",
+        name: "invoice-edit",
+        component: () => import("@/views/invoices/edit.vue"),
+        meta: {
+          title: "編輯發票",
+          menu: false
+        }
+      },
+      {
         path: "reports/payment-monthly",
         name: "payment-monthly-report",
         component: () => import("@/views/reports/payment-monthly.vue"),

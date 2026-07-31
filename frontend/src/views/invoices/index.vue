@@ -69,6 +69,11 @@
             {{ formatCreatedAt(row.created) }}
           </template>
         </el-table-column>
+        <el-table-column label="操作" width="96" fixed="right">
+          <template #default="{ row }">
+            <el-button text type="primary" @click.stop="openEditInvoice(row)">編輯</el-button>
+          </template>
+        </el-table-column>
       </el-table>
 
       <div v-if="filteredInvoices.length" class="table-footer">
@@ -248,6 +253,10 @@ function columnLabel(key: string) {
 
 function openCreateInvoice(): void {
   router.push({ path: "/invoices/create", query: buildInvoiceListQuery() });
+}
+
+function openEditInvoice(invoice: InvoiceRow): void {
+  router.push({ path: `/invoices/${invoice.id}/edit`, query: buildInvoiceListQuery() });
 }
 
 async function loadInvoiceList() {

@@ -23,6 +23,11 @@ jobs:
         with:
           fetch-depth: 2
 
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: cmd/go.mod
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -30,69 +35,33 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Resolve version
+      - name: Read release version
         id: version
         shell: bash
         run: |
           current_version=$(node -p "require('./frontend/package.json').version")
-          previous_version=""
-          has_release_changes="false"
-
-          if git show HEAD^:frontend/package.json > /tmp/previous-package.json 2>/dev/null; then
-            previous_version=$(node -p "require('/tmp/previous-package.json').version")
-          fi
-
-          if git rev-parse HEAD^ >/dev/null 2>&1; then
-            if git diff --quiet HEAD^ HEAD -- frontend/ cmd/ makefile pb_migrations/ .github/workflows/release.yml; then
-              has_release_changes="false"
-            else
-              has_release_changes="true"
-            fi
-          else
-            has_release_changes="true"
-          fi
-
           echo "current=$current_version" >> "$GITHUB_OUTPUT"
-          echo "previous=$previous_version" >> "$GITHUB_OUTPUT"
-          echo "has_release_changes=$has_release_changes" >> "$GITHUB_OUTPUT"
-
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" || "$current_version" != "$previous_version" || "$has_release_changes" == "true" ]]; then
-            echo "should_release=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "should_release=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Skip when no release changes
-        if: steps.version.outputs.should_release != 'true'
-        shell: bash
-        run: |
-          echo "No release-related changes detected. Skipping release packaging."
 
       - name: Install frontend dependencies
-        if: steps.version.outputs.should_release == 'true'
         working-directory: frontend
         run: npm ci
 
       - name: Run tests
-        if: steps.version.outputs.should_release == 'true'
         working-directory: frontend
         run: npm run test -- --run
 
       - name: Run type check
-        if: steps.version.outputs.should_release == 'true'
         working-directory: frontend
         run: npm run type:check
 
       - name: Build release package
-        if: steps.version.outputs.should_release == 'true'
         shell: bash
         run: |
           rm -rf output release.zip lynno.exe
-          make package
+          make posix-windows-package
           test -f release.zip
 
       - name: Publish GitHub release
-        if: steps.version.outputs.should_release == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.current }}

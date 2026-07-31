@@ -1,1 +1,0 @@
-import{l as c,d as i,h as n}from"./invoice-lZcAPPM-.js";function r(){return c("invoice","-created")}function t(e){return i("invoice",e)}function s(e){return n("invoice",e)}export{t as c,s as d,r as l};

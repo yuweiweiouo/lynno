@@ -9,6 +9,8 @@
 
     <InvoiceForm
       v-model:form="form"
+      title="發票資料"
+      submit-text="建立發票"
       :errors="errors"
       :submitting="isSubmitting"
       :vendors="vendors"

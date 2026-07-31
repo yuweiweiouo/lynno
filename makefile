@@ -10,7 +10,7 @@ ARCHIVE := release.zip
 	help \
 	mac-dev mac-frontend-dev mac-pocketbase mac-frontend-build mac-clean mac-windows-build mac-windows-bundle mac-windows-package \
 	posix-windows-bundle posix-windows-package \
-	test typecheck \
+	go-test test typecheck \
 	windows-build windows-frontend-build windows-bundle windows-package \
 	dev frontend-dev pocketbase-serve frontend-build build bundle package run mac-package
 
@@ -24,6 +24,7 @@ help:
 		'  make mac-package         在 Mac 產生 Windows release.zip' \
 		'' \
 		'共用檢查：' \
+		'  make go-test' \
 		'  make typecheck' \
 		'  make test' \
 		'' \
@@ -65,6 +66,9 @@ posix-windows-package: posix-windows-bundle
 
 mac-windows-bundle: posix-windows-bundle
 mac-windows-package: posix-windows-package
+
+go-test:
+	go test -C cmd ./...
 
 test:
 	cd $(APP_DIR) && npm run test -- --run

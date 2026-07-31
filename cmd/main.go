@@ -9,6 +9,7 @@ import (
 	"yuweiwei.ouo/pocketbase/internal/config"
 	"yuweiwei.ouo/pocketbase/internal/launcher"
 	"yuweiwei.ouo/pocketbase/internal/server"
+	"yuweiwei.ouo/pocketbase/internal/updater"
 )
 
 func main() {
@@ -24,6 +25,22 @@ func main() {
 		OpenURL: launcher.OpenURL,
 		StartServer: func() error {
 			return ctrl.Start(context.Background())
+		},
+		StartUpdater: func() {
+			go func() {
+				ctx, cancel := context.WithTimeout(context.Background(), cfg.UpdateTimeout)
+				defer cancel()
+
+				result, err := updater.New(nil, cfg.UpdateManifestURL, cfg.UpdateDir).DownloadAndExtract(ctx)
+				if err != nil {
+					log.Printf("download update: %v", err)
+					return
+				}
+
+				if result.Downloaded {
+					log.Printf("downloaded update %s to %s", result.Version, result.Directory)
+				}
+			}()
 		},
 		RunTray: func() error {
 			return launcher.RunTray(

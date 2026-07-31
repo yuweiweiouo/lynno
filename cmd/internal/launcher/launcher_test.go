@@ -25,7 +25,7 @@ func TestRunOpensAdminImmediatelyWhenAnotherInstanceExists(t *testing.T) {
 }
 
 func TestRunStartsServerOpensAdminAndRunsTrayForFirstInstance(t *testing.T) {
-	steps := make([]string, 0, 4)
+	steps := make([]string, 0, 5)
 	released := false
 	app := App{
 		AdminURL: "http://localhost:8090/",
@@ -39,6 +39,9 @@ func TestRunStartsServerOpensAdminAndRunsTrayForFirstInstance(t *testing.T) {
 		StartServer: func() error {
 			steps = append(steps, "start")
 			return nil
+		},
+		StartUpdater: func() {
+			steps = append(steps, "update")
 		},
 		OpenURL: func(url string) error {
 			steps = append(steps, "open:"+url)
@@ -54,7 +57,7 @@ func TestRunStartsServerOpensAdminAndRunsTrayForFirstInstance(t *testing.T) {
 		t.Fatalf("Run() error = %v", err)
 	}
 
-	want := []string{"hide", "start", "open:http://localhost:8090/", "tray"}
+	want := []string{"hide", "start", "update", "open:http://localhost:8090/", "tray"}
 	if len(steps) != len(want) {
 		t.Fatalf("steps = %v, want %v", steps, want)
 	}

@@ -10,6 +10,7 @@ type App struct {
 	AcquireSingleInstance func() (ReleaseFunc, bool, error)
 	OpenURL               func(string) error
 	StartServer           func() error
+	StartUpdater          func()
 	RunTray               func() error
 	ShowError             func(string, string) error
 	HideConsole           func() error
@@ -40,6 +41,10 @@ func (a App) Run() error {
 		if err := a.StartServer(); err != nil {
 			return a.reportError(err)
 		}
+	}
+
+	if a.StartUpdater != nil {
+		a.StartUpdater()
 	}
 
 	if a.OpenURL != nil {

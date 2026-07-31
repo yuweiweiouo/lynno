@@ -28,6 +28,18 @@ func TestDefaultConfig(t *testing.T) {
 		t.Fatalf("HTTPAddr = %q", cfg.HTTPAddr)
 	}
 
+	if cfg.UpdateManifestURL != "https://yuweiweiouo.github.io/lynno/latest.json" {
+		t.Fatalf("UpdateManifestURL = %q", cfg.UpdateManifestURL)
+	}
+
+	if cfg.UpdateDir != "updates" {
+		t.Fatalf("UpdateDir = %q", cfg.UpdateDir)
+	}
+
+	if cfg.UpdateTimeout != 30*time.Second {
+		t.Fatalf("UpdateTimeout = %v", cfg.UpdateTimeout)
+	}
+
 	if cfg.HealthTimeout != 15*time.Second {
 		t.Fatalf("HealthTimeout = %v", cfg.HealthTimeout)
 	}

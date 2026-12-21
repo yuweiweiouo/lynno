@@ -5,7 +5,7 @@
     </div>
     <el-form label-position="top" class="geeker-form" @submit.prevent="$emit('submit')">
       <div class="form-grid geeker-form-grid">
-        <el-form-item label="廠商" :error="errors.vendor">
+        <el-form-item label="廠商" required :error="errors.vendor">
           <el-autocomplete
             :model-value="form.vendor"
             :fetch-suggestions="queryVendorSuggestions"
@@ -17,7 +17,7 @@
           />
         </el-form-item>
 
-        <el-form-item label="發票號碼" :error="errors.invoiceNumber">
+        <el-form-item label="發票號碼" required :error="errors.invoiceNumber">
           <el-input :model-value="form.invoiceNumber" placeholder="XY-12345678" clearable @update:model-value="handleInvoiceNumberInput" />
         </el-form-item>
 
@@ -25,7 +25,7 @@
           <el-input :model-value="form.price" clearable inputmode="numeric" @update:model-value="updateField('price', $event)" />
         </el-form-item>
 
-        <el-form-item label="開立日期" :error="errors.invoicedAt">
+        <el-form-item label="開立日期" required :error="errors.invoicedAt">
           <el-date-picker
             :model-value="form.invoicedAt || null"
             type="date"
@@ -35,7 +35,7 @@
           />
         </el-form-item>
 
-        <el-form-item label="付款日期" :error="errors.paidAt">
+        <el-form-item label="付款日期" required :error="errors.paidAt">
           <el-date-picker
             :model-value="form.paidAt || null"
             type="date"

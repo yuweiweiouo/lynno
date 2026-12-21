@@ -9,8 +9,8 @@
 
     <ChequeForm
       v-model:form="form"
-      title="編輯支票"
-      submit-text="儲存支票"
+      title="編輯付款"
+      submit-text="儲存付款"
       :errors="errors"
       :submitting="isSubmitting"
       :vendors="vendors"
@@ -66,6 +66,7 @@ async function loadData() {
     form.value = {
       vendor: vendor?.name ?? "",
       vendorId: cheque.vendor,
+      type: cheque.type ?? "支票",
       chequeNumber: cheque.chequeNumber ?? "",
       amount: cheque.amount,
       postedAt: cheque.postedAt?.slice(0, 10) ?? "",
@@ -94,7 +95,7 @@ async function handleSubmit() {
 
   try {
     const record = await updateCheque(chequeId, buildChequePayload(form.value));
-    statusMessage.value = `支票更新成功：${record.id}`;
+    statusMessage.value = `付款更新成功：${record.id}`;
     ElMessage.success(statusMessage.value);
   } catch (error) {
     errorMessage.value = formatRecordErrorMessage(error);

@@ -7,7 +7,7 @@
     @update:model-value="$emit('update:modelValue', $event)"
   >
     <el-form label-position="top" @submit.prevent="$emit('submit')">
-      <el-form-item label="廠商名稱" :error="errorMessage">
+      <el-form-item label="廠商名稱" required :error="errorMessage">
         <el-input :model-value="name" clearable @update:model-value="$emit('update:name', $event)" />
       </el-form-item>
 

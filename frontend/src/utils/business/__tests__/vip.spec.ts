@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import type { InvoiceRecord } from "@/typings/business/invoice";
 import type { ContractRecord, SalesOrderRecord } from "@/typings/business/vip";
 import type { VendorRecord } from "@/typings/business/vendor";
 import {
@@ -16,6 +15,7 @@ import {
   filterSalesOrders,
   filterVipVendors,
   resolveVendorSalesOrders,
+  validateChequeForm,
   validateSalesOrderForm,
   validateContractForm
 } from "../vip";
@@ -25,29 +25,6 @@ const vendors: VendorRecord[] = [
   { id: "v2", name: "Beta", isVip: false, created: "2026-04-01 00:00:00.000Z" }
 ];
 
-const invoices: InvoiceRecord[] = [
-  {
-    id: "i1",
-    vendor: "v1",
-    invoiceNumber: "AA12345678",
-    invoicedAt: "2026-04-01 00:00:00.000Z",
-    paidAt: "2026-04-05 00:00:00.000Z",
-    price: 100,
-    created: "2026-04-01 00:00:00.000Z",
-    memo: ""
-  },
-  {
-    id: "i2",
-    vendor: "v2",
-    invoiceNumber: "BB12345678",
-    invoicedAt: "2026-04-02 00:00:00.000Z",
-    paidAt: "2026-04-06 00:00:00.000Z",
-    price: 50,
-    created: "2026-04-02 00:00:00.000Z",
-    memo: ""
-  }
-];
-
 const salesOrders: SalesOrderRecord[] = [
   {
     id: "s1",
@@ -55,7 +32,7 @@ const salesOrders: SalesOrderRecord[] = [
     amount: 30,
     soldAt: "2026-04-03 00:00:00.000Z",
     vendor: "v1",
-    invoices: ["i1"],
+    invoiceNumber: "AA12345678",
     created: "2026-04-03 00:00:00.000Z"
   },
   {
@@ -64,7 +41,7 @@ const salesOrders: SalesOrderRecord[] = [
     amount: 20,
     soldAt: "2026-05-03 00:00:00.000Z",
     vendor: "v2",
-    invoices: ["i2"],
+    invoiceNumber: "BB12345678",
     created: "2026-04-03 00:00:00.000Z"
   }
 ];
@@ -159,6 +136,7 @@ describe("vip utils", () => {
       buildChequePayload({
         vendor: "Alpha",
         vendorId: "v1",
+        type: "支票",
         chequeNumber: " CH-1 ",
         amount: 55.5,
         postedAt: "2026-04-01",
@@ -167,11 +145,31 @@ describe("vip utils", () => {
         memo: " memo "
       })
     ).toEqual({
+      type: "支票",
       chequeNumber: "CH-1",
       amount: 55.5,
       postedAt: "2026-04-01",
       registeredAt: "2026-04-02",
       memo: "memo",
+      vendor: "v1"
+    });
+
+    expect(
+      buildChequePayload({
+        vendor: "Alpha",
+        vendorId: "v1",
+        type: "匯款",
+        chequeNumber: "CH-OLD",
+        amount: 200,
+        postedAt: "",
+        registeredAt: "",
+        depositedAt: "",
+        memo: ""
+      })
+    ).toEqual({
+      type: "匯款",
+      chequeNumber: "",
+      amount: 200,
       vendor: "v1"
     });
 
@@ -183,7 +181,7 @@ describe("vip utils", () => {
         amount: 120,
         soldAt: "2026-04-03",
         memo: " note ",
-        invoiceIds: ["i1"]
+        invoiceNumber: " AA12345678 "
       })
     ).toEqual({
       salesOrderNumber: "SO-9",
@@ -191,11 +189,11 @@ describe("vip utils", () => {
       soldAt: "2026-04-03",
       memo: "note",
       vendor: "v1",
-      invoices: ["i1"]
+      invoiceNumber: "AA12345678"
     });
   });
 
-  it("allows sales orders without linked invoices", () => {
+  it("allows sales orders without invoice number", () => {
     expect(
       validateSalesOrderForm({
         vendor: "Alpha",
@@ -204,13 +202,12 @@ describe("vip utils", () => {
         amount: 88,
         soldAt: "2026-04-03",
         memo: "",
-        invoiceIds: []
+        invoiceNumber: ""
       })
     ).toEqual({
       vendor: "",
       salesOrderNumber: "",
-      amount: "",
-      invoiceIds: ""
+      amount: ""
     });
 
     expect(
@@ -221,7 +218,7 @@ describe("vip utils", () => {
         amount: 88,
         soldAt: "",
         memo: "",
-        invoiceIds: []
+        invoiceNumber: ""
       })
     ).toEqual({
       salesOrderNumber: "SO-10",
@@ -239,13 +236,12 @@ describe("vip utils", () => {
         amount: -88,
         soldAt: "2026-04-03",
         memo: "",
-        invoiceIds: []
+        invoiceNumber: ""
       })
     ).toEqual({
       vendor: "",
       salesOrderNumber: "",
-      amount: "",
-      invoiceIds: ""
+      amount: ""
     });
 
     expect(
@@ -256,7 +252,7 @@ describe("vip utils", () => {
         amount: -88,
         soldAt: "",
         memo: "",
-        invoiceIds: []
+        invoiceNumber: ""
       })
     ).toEqual({
       salesOrderNumber: "SO-11",
@@ -279,18 +275,40 @@ describe("vip utils", () => {
     });
   });
 
+  it("validates payment type as required", () => {
+    expect(
+      validateChequeForm({
+        vendor: "Alpha",
+        vendorId: "v1",
+        type: "",
+        chequeNumber: "",
+        amount: 100,
+        postedAt: "",
+        registeredAt: "",
+        depositedAt: "",
+        memo: ""
+      })
+    ).toEqual({
+      vendor: "",
+      type: "付款方式為必選",
+      amount: ""
+    });
+  });
+
   it("filters and sorts cheques", () => {
     expect(
       filterAndSortCheques(
         [
-          { id: "c1", chequeNumber: "AAA-001", amount: 10, vendor: "v1", depositedAt: "2026-04-10", created: "2026-04-01" },
-          { id: "c2", chequeNumber: "BBB-001", amount: 20, vendor: "v1", postedAt: "2026-04-02", depositedAt: "2026-04-20", created: "2026-04-01" },
-          { id: "c3", chequeNumber: "AAA-002", amount: 30, vendor: "v1", postedAt: "2026-04-08", depositedAt: "2026-04-05", created: "2026-04-01" }
+          { id: "c1", type: "支票", chequeNumber: "AAA-001", amount: 10, vendor: "v1", depositedAt: "2026-04-10", created: "2026-04-01" },
+          { id: "c2", type: "匯款", chequeNumber: "BBB-001", amount: 20, vendor: "v1", postedAt: "2026-04-02", depositedAt: "2026-04-20", created: "2026-04-01" },
+          { id: "c3", type: "支票", chequeNumber: "AAA-002", amount: 30, vendor: "v1", postedAt: "2026-04-08", depositedAt: "2026-04-05", created: "2026-04-01" },
+          { id: "c4", type: "信用卡", chequeNumber: "AAA-003", amount: 40, vendor: "v1", postedAt: "2026-04-08", depositedAt: "2026-04-05", created: "2026-04-01" }
         ],
         {
           ...createDefaultChequeListFilters(),
+          type: "支票",
           chequeNumber: "aaa",
-          depositedUntil: "2026-04-10",
+          postedUntil: "2026-04-10",
           hasPostedAt: "yes",
           sortField: "depositedAt",
           sortOrder: "ascending"
@@ -320,9 +338,9 @@ describe("vip utils", () => {
     expect(
       filterChequesByAsOfDate(
         [
-          { id: "c1", chequeNumber: "AAA-001", amount: 10, vendor: "v1", postedAt: "2026-04-10", created: "2026-04-01" },
-          { id: "c2", chequeNumber: "BBB-001", amount: 20, vendor: "v1", depositedAt: "2026-04-20", created: "2026-04-01" },
-          { id: "c3", chequeNumber: "CCC-001", amount: 30, vendor: "v1", depositedAt: "2026-04-05", created: "2026-04-01" }
+          { id: "c1", type: "支票", chequeNumber: "AAA-001", amount: 10, vendor: "v1", postedAt: "2026-04-10", created: "2026-04-01" },
+          { id: "c2", type: "匯款", chequeNumber: "BBB-001", amount: 20, vendor: "v1", depositedAt: "2026-04-20", created: "2026-04-01" },
+          { id: "c3", type: "信用卡", chequeNumber: "CCC-001", amount: 30, vendor: "v1", depositedAt: "2026-04-05", created: "2026-04-01" }
         ],
         "2026-04-10"
       ).map((record) => record.id)

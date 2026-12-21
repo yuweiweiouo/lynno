@@ -1,5 +1,8 @@
+export type PaymentType = "支票" | "匯款" | "信用卡";
+
 export type ChequeRecord = {
   id: string;
+  type: PaymentType;
   chequeNumber?: string;
   amount: number;
   depositedAt?: string;
@@ -12,6 +15,7 @@ export type ChequeRecord = {
 };
 
 export type ChequePayload = {
+  type: PaymentType;
   chequeNumber?: string;
   amount: number;
   depositedAt?: string;
@@ -28,7 +32,7 @@ export type SalesOrderRecord = {
   soldAt?: string;
   memo?: string;
   vendor: string;
-  invoices?: string[];
+  invoiceNumber?: string;
   created: string;
   updated?: string;
 };
@@ -39,7 +43,7 @@ export type SalesOrderPayload = {
   soldAt?: string;
   memo?: string;
   vendor: string;
-  invoices?: string[];
+  invoiceNumber?: string;
 };
 
 export type ContractRecord = {
@@ -60,6 +64,7 @@ export type ContractPayload = {
 export type ChequeFormState = {
   vendor: string;
   vendorId: string;
+  type: PaymentType | "";
   chequeNumber: string;
   amount: number | null;
   postedAt: string;
@@ -75,7 +80,7 @@ export type SalesOrderFormState = {
   amount: number | null;
   soldAt: string;
   memo: string;
-  invoiceIds: string[];
+  invoiceNumber: string;
 };
 
 export type ContractFormState = {
@@ -87,6 +92,7 @@ export type ContractFormState = {
 
 export type ChequeFormErrors = {
   vendor: string;
+  type: string;
   amount: string;
 };
 
@@ -94,7 +100,6 @@ export type SalesOrderFormErrors = {
   vendor: string;
   salesOrderNumber: string;
   amount: string;
-  invoiceIds: string;
 };
 
 export type ContractFormErrors = {
@@ -103,8 +108,9 @@ export type ContractFormErrors = {
 };
 
 export type ChequeListFilters = {
+  type: "" | PaymentType;
   chequeNumber: string;
-  depositedUntil: string;
+  postedUntil: string;
   hasPostedAt: "all" | "yes" | "no";
   sortField: "" | "depositedAt" | "postedAt";
   sortOrder: "" | "ascending" | "descending";

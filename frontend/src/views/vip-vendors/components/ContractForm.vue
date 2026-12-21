@@ -6,7 +6,7 @@
 
     <el-form label-position="top" class="geeker-form" @submit.prevent="$emit('submit')">
       <div class="form-grid geeker-form-grid">
-        <el-form-item label="廠商" :error="errors.vendor">
+        <el-form-item label="廠商" required :error="errors.vendor">
           <el-autocomplete
             :model-value="form.vendor"
             :fetch-suggestions="queryVendorSuggestions"
@@ -18,7 +18,7 @@
           />
         </el-form-item>
 
-        <el-form-item label="合約金額" :error="errors.amount">
+        <el-form-item label="合約金額" required :error="errors.amount">
           <el-input-number
             :model-value="form.amount"
             :min="0"

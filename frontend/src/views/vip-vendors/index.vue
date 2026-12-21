@@ -68,7 +68,7 @@
         <div class="table-header">
           <div class="header-button-lf">
             <el-button type="primary" :disabled="!selectedVendorId" @click="openCreateContract">新增合約</el-button>
-            <el-button type="primary" :disabled="!selectedVendorId" @click="openCreateCheque">新增支票</el-button>
+            <el-button type="primary" :disabled="!selectedVendorId" @click="openCreateCheque">新增付款</el-button>
             <el-button type="primary" :disabled="!selectedVendorId" @click="openCreateSalesOrder">新增銷貨單</el-button>
             <el-button v-if="activeTabName === 'contracts' && selectedContracts.length" type="danger" @click="handleContractBatchDelete">
               批次刪除
@@ -126,17 +126,23 @@
             </el-table>
           </el-tab-pane>
 
-          <el-tab-pane label="支票列表" name="cheques">
+          <el-tab-pane label="付款列表" name="cheques">
             <div class="card table-search vip-vendors-page__list-search">
               <el-form :model="draftChequeFilters" label-position="left" label-width="88px">
                 <div class="filter-grid search-grid">
+                  <el-form-item label="付款方式">
+                    <el-select v-model="draftChequeFilters.type" clearable placeholder="全部">
+                      <el-option v-for="option in PAYMENT_TYPE_OPTIONS" :key="option" :label="option" :value="option" />
+                    </el-select>
+                  </el-form-item>
+
                   <el-form-item label="支票號碼">
                     <el-input v-model="draftChequeFilters.chequeNumber" clearable placeholder="輸入支票號碼" />
                   </el-form-item>
 
-                  <el-form-item label="兌現日至">
+                  <el-form-item label="入帳日至">
                     <el-date-picker
-                      v-model="draftChequeFilters.depositedUntil"
+                      v-model="draftChequeFilters.postedUntil"
                       type="date"
                       value-format="YYYY-MM-DD"
                       placeholder="選擇截止日期"
@@ -164,12 +170,17 @@
               :data="filteredCheques"
               row-key="id"
               class="geeker-table"
-              empty-text="目前沒有支票資料"
+              empty-text="目前沒有付款資料"
               @selection-change="handleChequeSelectionChange"
               @row-click="toggleChequeRowSelection"
               @sort-change="handleChequeSortChange"
             >
               <el-table-column type="selection" width="54" />
+              <el-table-column label="付款方式" min-width="100">
+                <template #default="{ row }">
+                  {{ row.type || "-" }}
+                </template>
+              </el-table-column>
               <el-table-column label="支票號碼" min-width="140">
                 <template #default="{ row }">
                   {{ row.chequeNumber || "-" }}
@@ -180,7 +191,7 @@
                   {{ formatCurrency(row.amount) }}
                 </template>
               </el-table-column>
-              <el-table-column prop="depositedAt" label="兌現日" min-width="120" sortable="custom">
+              <el-table-column prop="depositedAt" label="到期日" min-width="120" sortable="custom">
                 <template #default="{ row }">
                   {{ formatDateOnly(row.depositedAt) }}
                 </template>
@@ -254,9 +265,9 @@
                   {{ formatDateOnly(row.soldAt) }}
                 </template>
               </el-table-column>
-              <el-table-column label="相關發票" min-width="220" show-overflow-tooltip>
+              <el-table-column label="發票號碼" min-width="140" show-overflow-tooltip>
                 <template #default="{ row }">
-                  {{ resolveInvoiceNumbers(row.invoices) }}
+                  {{ row.invoiceNumber || "-" }}
                 </template>
               </el-table-column>
               <el-table-column label="備註" min-width="220" show-overflow-tooltip>
@@ -286,10 +297,8 @@ import type { TableColumnCtx, TableInstance } from "element-plus";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
-import { listInvoices } from "@/api/modules/invoice";
 import { deleteCheque, deleteContract, deleteSalesOrder, listCheques, listContracts, listSalesOrders } from "@/api/modules/vip";
 import { useVendorStore } from "@/stores/vendor";
-import type { InvoiceRecord } from "@/typings/business/invoice";
 import type { ChequeListFilters, ChequeRecord, ContractRecord, SalesOrderListFilters, SalesOrderRecord } from "@/typings/business/vip";
 import type { VendorRecord } from "@/typings/business/vendor";
 import { formatCurrency, formatDateOnly, formatRecordErrorMessage } from "@/utils/business/invoice";
@@ -302,6 +311,8 @@ import {
   filterSalesOrdersByAsOfDate,
   filterSalesOrders,
   filterVipVendors,
+  isPaymentType,
+  PAYMENT_TYPE_OPTIONS,
   resolveVendorCheques,
   resolveVendorContracts,
   resolveVendorSalesOrders
@@ -315,7 +326,6 @@ const chequeTableRef = ref<TableInstance | null>(null);
 const salesOrderTableRef = ref<TableInstance | null>(null);
 
 const vendors = ref<VendorRecord[]>([]);
-const invoices = ref<InvoiceRecord[]>([]);
 const cheques = ref<ChequeRecord[]>([]);
 const contracts = ref<ContractRecord[]>([]);
 const salesOrders = ref<SalesOrderRecord[]>([]);
@@ -341,8 +351,9 @@ function initializeStateFromQuery(): boolean {
   const restoredVendorId = readQueryValue(route.query.selectedVendorId) || readQueryValue(route.query.vendorId);
   const restoredAsOfDate = readQueryValue(route.query.asOfDate);
   const restoredTab = readQueryValue(route.query.tab);
+  const restoredPaymentType = readQueryValue(route.query.paymentType);
   const restoredChequeNumber = readQueryValue(route.query.chequeNumber);
-  const restoredDepositedUntil = readQueryValue(route.query.depositedUntil);
+  const restoredPostedUntil = readQueryValue(route.query.postedUntil);
   const restoredHasPostedAt = readQueryValue(route.query.hasPostedAt);
   const restoredSalesOrderNumber = readQueryValue(route.query.salesOrderNumber);
   const restoredSoldDateStart = readQueryValue(route.query.soldDateStart);
@@ -351,8 +362,9 @@ function initializeStateFromQuery(): boolean {
     restoredVendorId ||
       restoredAsOfDate ||
       restoredTab ||
+      restoredPaymentType ||
       restoredChequeNumber ||
-      restoredDepositedUntil ||
+      restoredPostedUntil ||
       restoredHasPostedAt ||
       restoredSalesOrderNumber ||
       restoredSoldDateStart ||
@@ -370,11 +382,12 @@ function initializeStateFromQuery(): boolean {
     activeTabName.value = restoredTab;
   }
 
-  if (restoredChequeNumber || restoredDepositedUntil || restoredHasPostedAt) {
+  if (restoredPaymentType || restoredChequeNumber || restoredPostedUntil || restoredHasPostedAt) {
     const restoredChequeFilters: ChequeListFilters = {
       ...createDefaultChequeListFilters(),
+      type: isPaymentType(restoredPaymentType) ? restoredPaymentType : "",
       chequeNumber: restoredChequeNumber,
-      depositedUntil: restoredDepositedUntil,
+      postedUntil: restoredPostedUntil,
       hasPostedAt: restoredHasPostedAt === "yes" || restoredHasPostedAt === "no" ? restoredHasPostedAt : "all"
     };
 
@@ -417,12 +430,16 @@ function buildVipPageQuery(vendorId = selectedVendorId.value): Record<string, st
     query.asOfDate = asOfDate.value;
   }
 
+  if (chequeFilters.value.type) {
+    query.paymentType = chequeFilters.value.type;
+  }
+
   if (chequeFilters.value.chequeNumber) {
     query.chequeNumber = chequeFilters.value.chequeNumber;
   }
 
-  if (chequeFilters.value.depositedUntil) {
-    query.depositedUntil = chequeFilters.value.depositedUntil;
+  if (chequeFilters.value.postedUntil) {
+    query.postedUntil = chequeFilters.value.postedUntil;
   }
 
   if (chequeFilters.value.hasPostedAt !== "all") {
@@ -509,17 +526,6 @@ function clearAllSelections(): void {
   clearContractSelection();
   clearChequeSelection();
   clearSalesOrderSelection();
-}
-
-function resolveInvoiceNumbers(invoiceIds?: string[]): string {
-  if (!invoiceIds?.length) {
-    return "-";
-  }
-
-  const invoiceMap = new Map(invoices.value.map((invoice) => [invoice.id, invoice.invoiceNumber]));
-  const numbers = invoiceIds.map((invoiceId) => invoiceMap.get(invoiceId)).filter(Boolean);
-
-  return numbers.length ? numbers.join("、") : "-";
 }
 
 function resetChequeFilters(): void {
@@ -642,7 +648,7 @@ async function handleContractBatchDelete(): Promise<void> {
 async function handleChequeBatchDelete(): Promise<void> {
   await deleteSelectedRecords({
     ids: selectedCheques.value.map((record) => record.id),
-    recordLabel: "支票",
+    recordLabel: "付款",
     deleteRecordById: deleteCheque,
     clearSelection: clearChequeSelection
   });
@@ -664,16 +670,14 @@ async function loadData(options: { resetFilters?: boolean } = {}): Promise<void>
   errorMessage.value = "";
 
   try {
-    const [vendorList, invoiceList, chequeList, contractList, salesOrderList] = await Promise.all([
+    const [vendorList, chequeList, contractList, salesOrderList] = await Promise.all([
       vendorStore.fetchVendors("name", true),
-      listInvoices(),
       listCheques(),
       listContracts(),
       listSalesOrders()
     ]);
 
     vendors.value = vendorList;
-    invoices.value = invoiceList;
     cheques.value = chequeList;
     contracts.value = contractList;
     salesOrders.value = salesOrderList;

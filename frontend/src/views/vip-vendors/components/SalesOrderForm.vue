@@ -6,7 +6,7 @@
 
     <el-form label-position="top" class="geeker-form" @submit.prevent="$emit('submit')">
       <div class="form-grid geeker-form-grid">
-        <el-form-item label="廠商" :error="errors.vendor">
+        <el-form-item label="廠商" required :error="errors.vendor">
           <el-autocomplete
             :model-value="form.vendor"
             :fetch-suggestions="queryVendorSuggestions"
@@ -18,7 +18,7 @@
           />
         </el-form-item>
 
-        <el-form-item label="銷貨單號" :error="errors.salesOrderNumber">
+        <el-form-item label="銷貨單號" required :error="errors.salesOrderNumber">
           <el-input
             :model-value="form.salesOrderNumber"
             clearable
@@ -27,7 +27,7 @@
           />
         </el-form-item>
 
-        <el-form-item label="金額" :error="errors.amount">
+        <el-form-item label="金額" required :error="errors.amount">
           <el-input-number
             :model-value="form.amount"
             :precision="0"
@@ -47,24 +47,13 @@
           />
         </el-form-item>
 
-        <el-form-item label="相關發票" :error="errors.invoiceIds" class="vip-form-card__invoice">
-          <el-select
-            :model-value="form.invoiceIds"
-            multiple
-            filterable
+        <el-form-item label="發票號碼">
+          <el-input
+            :model-value="form.invoiceNumber"
             clearable
-            collapse-tags
-            collapse-tags-tooltip
-            placeholder="可選擇要綁定的發票"
-            @update:model-value="updateField('invoiceIds', $event)"
-          >
-            <el-option v-for="invoice in invoices" :key="invoice.id" :label="invoice.invoiceNumber" :value="invoice.id">
-              <div class="vip-form-card__invoice-option">
-                <span>{{ invoice.invoiceNumber }}</span>
-                <span>{{ formatCurrency(invoice.price) }}</span>
-              </div>
-            </el-option>
-          </el-select>
+            placeholder="輸入發票號碼"
+            @update:model-value="updateField('invoiceNumber', $event)"
+          />
         </el-form-item>
 
         <el-form-item label="備註" class="vip-form-card__memo">
@@ -88,10 +77,9 @@
 </template>
 
 <script setup lang="ts">
-import type { InvoiceRecord } from "@/typings/business/invoice";
 import type { SalesOrderFormErrors, SalesOrderFormState } from "@/typings/business/vip";
 import type { VendorRecord } from "@/typings/business/vendor";
-import { formatCurrency, filterVendorOptions } from "@/utils/business/invoice";
+import { filterVendorOptions } from "@/utils/business/invoice";
 
 const props = defineProps<{
   title: string;
@@ -100,7 +88,6 @@ const props = defineProps<{
   errors: SalesOrderFormErrors;
   submitting: boolean;
   vendors: VendorRecord[];
-  invoices: InvoiceRecord[];
 }>();
 
 const emit = defineEmits<{
@@ -126,16 +113,14 @@ function handleVendorInput(value: string): void {
 
   emitFormUpdate({
     vendor: value,
-    vendorId: keepSelectedVendor ? props.form.vendorId : "",
-    invoiceIds: keepSelectedVendor ? props.form.invoiceIds : []
+    vendorId: keepSelectedVendor ? props.form.vendorId : ""
   });
 }
 
 function handleVendorSelect(vendor: VendorRecord): void {
   emitFormUpdate({
     vendor: vendor.name,
-    vendorId: vendor.id,
-    invoiceIds: []
+    vendorId: vendor.id
   });
 }
 
@@ -149,7 +134,6 @@ function queryVendorSuggestions(keyword: string, callback: (vendors: VendorRecor
   margin-bottom: 20px;
 }
 
-.vip-form-card__invoice :deep(.el-select),
 .vip-form-card__memo :deep(.el-textarea),
 .vip-form-card :deep(.el-input-number),
 .vip-form-card :deep(.el-date-editor),
@@ -159,12 +143,5 @@ function queryVendorSuggestions(keyword: string, callback: (vendors: VendorRecor
 
 .vip-form-card :deep(.el-input-number .el-input__inner) {
   text-align: left;
-}
-
-.vip-form-card__invoice-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
 }
 </style>

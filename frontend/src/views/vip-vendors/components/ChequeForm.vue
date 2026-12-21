@@ -6,7 +6,7 @@
 
     <el-form label-position="top" class="geeker-form" @submit.prevent="$emit('submit')">
       <div class="form-grid geeker-form-grid">
-        <el-form-item label="廠商" :error="errors.vendor">
+        <el-form-item label="廠商" required :error="errors.vendor">
           <el-autocomplete
             :model-value="form.vendor"
             :fetch-suggestions="queryVendorSuggestions"
@@ -18,11 +18,19 @@
           />
         </el-form-item>
 
-        <el-form-item label="支票號碼">
+        <el-form-item label="付款方式" required :error="errors.type">
+          <el-radio-group :model-value="form.type" @update:model-value="handleTypeChange">
+            <el-radio v-for="option in PAYMENT_TYPE_OPTIONS" :key="option" :value="option">
+              {{ option }}
+            </el-radio>
+          </el-radio-group>
+        </el-form-item>
+
+        <el-form-item v-if="form.type === '支票'" label="支票號碼">
           <el-input :model-value="form.chequeNumber" clearable @update:model-value="updateField('chequeNumber', $event)" />
         </el-form-item>
 
-        <el-form-item label="金額" :error="errors.amount">
+        <el-form-item label="金額" required :error="errors.amount">
           <el-input-number
             :model-value="form.amount"
             :min="0"
@@ -33,12 +41,12 @@
           />
         </el-form-item>
 
-        <el-form-item label="兌現日">
+        <el-form-item label="到期日">
           <el-date-picker
             :model-value="form.depositedAt || null"
             type="date"
             value-format="YYYY-MM-DD"
-            placeholder="選擇兌現日"
+            placeholder="選擇到期日"
             @update:model-value="updateField('depositedAt', $event ?? '')"
           />
         </el-form-item>
@@ -84,9 +92,10 @@
 </template>
 
 <script setup lang="ts">
-import type { ChequeFormErrors, ChequeFormState } from "@/typings/business/vip";
+import type { ChequeFormErrors, ChequeFormState, PaymentType } from "@/typings/business/vip";
 import type { VendorRecord } from "@/typings/business/vendor";
 import { filterVendorOptions } from "@/utils/business/invoice";
+import { PAYMENT_TYPE_OPTIONS } from "@/utils/business/vip";
 
 const props = defineProps<{
   title: string;
@@ -107,6 +116,15 @@ function updateField<Key extends keyof ChequeFormState>(field: Key, value: Chequ
   emit("update:form", {
     ...props.form,
     [field]: value
+  });
+}
+
+function handleTypeChange(value: string | number | boolean | undefined) {
+  const nextType = (typeof value === "string" ? value : "") as PaymentType | "";
+  emit("update:form", {
+    ...props.form,
+    type: nextType,
+    chequeNumber: nextType === "支票" ? props.form.chequeNumber : ""
   });
 }
 

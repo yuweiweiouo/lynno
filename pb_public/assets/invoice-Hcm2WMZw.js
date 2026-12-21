@@ -1,1 +1,0 @@
-import{l as c,r as o,d as i,e as r,h as t}from"./invoice-CswryIlU.js";function a(){return c("invoice","-created")}function u(e){return i("invoice",e)}function d(e){return o(`/api/collections/invoice/records/${e}`)}function v(e,n){return r("invoice",e,n)}function l(e){return t("invoice",e)}export{u as c,l as d,d as g,a as l,v as u};

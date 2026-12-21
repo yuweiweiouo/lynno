@@ -9,8 +9,8 @@
 
     <ChequeForm
       v-model:form="form"
-      title="支票資料"
-      submit-text="建立支票"
+      title="付款資料"
+      submit-text="建立付款"
       :errors="errors"
       :submitting="isSubmitting"
       :vendors="vendors"
@@ -89,7 +89,7 @@ async function handleSubmit() {
 
   try {
     const record = await createCheque(buildChequePayload(form.value));
-    statusMessage.value = `支票建立成功：${record.id}`;
+    statusMessage.value = `付款建立成功：${record.id}`;
     ElMessage.success(statusMessage.value);
 
     const selectedVendor = vendors.value.find((vendor) => vendor.id === form.value.vendorId);

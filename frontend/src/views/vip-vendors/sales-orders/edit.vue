@@ -14,7 +14,6 @@
       :errors="errors"
       :submitting="isSubmitting"
       :vendors="vendors"
-      :invoices="vendorInvoices"
       @cancel="handleCancel"
       @submit="handleSubmit"
     />
@@ -23,13 +22,11 @@
 
 <script setup lang="ts">
 import { ElMessage } from "element-plus";
-import { computed, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
-import { listInvoices } from "@/api/modules/invoice";
 import { getSalesOrder, listContracts, updateSalesOrder } from "@/api/modules/vip";
 import { useVendorStore } from "@/stores/vendor";
-import type { InvoiceRecord } from "@/typings/business/invoice";
 import type { SalesOrderFormErrors, SalesOrderFormState } from "@/typings/business/vip";
 import type { VendorRecord } from "@/typings/business/vendor";
 import { formatRecordErrorMessage } from "@/utils/business/invoice";
@@ -39,7 +36,6 @@ import {
   createDefaultSalesOrderForm,
   filterVipVendors,
   hasSalesOrderErrors,
-  resolveVendorInvoices,
   validateSalesOrderForm
 } from "@/utils/business/vip";
 import SalesOrderForm from "../components/SalesOrderForm.vue";
@@ -51,25 +47,20 @@ const vendorStore = useVendorStore();
 const form = ref<SalesOrderFormState>(createDefaultSalesOrderForm());
 const errors = ref<SalesOrderFormErrors>(createDefaultSalesOrderErrors());
 const vendors = ref<VendorRecord[]>([]);
-const invoices = ref<InvoiceRecord[]>([]);
 const isSubmitting = ref(false);
 const statusMessage = ref("");
 const errorMessage = ref("");
-
-const vendorInvoices = computed(() => (form.value.vendorId ? resolveVendorInvoices(invoices.value, form.value.vendorId) : []));
 
 async function loadData(): Promise<void> {
   const salesOrderId = typeof route.params.id === "string" ? route.params.id : "";
 
   try {
-    const [vendorRecords, contractRecords, invoiceRecords, salesOrder] = await Promise.all([
+    const [vendorRecords, contractRecords, salesOrder] = await Promise.all([
       vendorStore.fetchVendors("name", true),
       listContracts(),
-      listInvoices(),
       getSalesOrder(salesOrderId)
     ]);
     vendors.value = filterVipVendors(vendorRecords, contractRecords);
-    invoices.value = invoiceRecords;
 
     const vendor = vendors.value.find((item) => item.id === salesOrder.vendor);
     form.value = {
@@ -79,11 +70,10 @@ async function loadData(): Promise<void> {
       amount: salesOrder.amount ?? null,
       soldAt: salesOrder.soldAt?.slice(0, 10) ?? "",
       memo: salesOrder.memo ?? "",
-      invoiceIds: salesOrder.invoices ?? []
+      invoiceNumber: salesOrder.invoiceNumber ?? ""
     };
   } catch (error) {
     vendors.value = [];
-    invoices.value = [];
     errorMessage.value = formatRecordErrorMessage(error);
   }
 }

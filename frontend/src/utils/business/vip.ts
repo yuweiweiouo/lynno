@@ -1,4 +1,3 @@
-import type { InvoiceRecord } from "@/typings/business/invoice";
 import type {
   ChequeListFilters,
   ChequeFormErrors,
@@ -9,6 +8,7 @@ import type {
   ContractFormState,
   ContractPayload,
   ContractRecord,
+  PaymentType,
   SalesOrderListFilters,
   SalesOrderFormErrors,
   SalesOrderFormState,
@@ -18,10 +18,17 @@ import type {
 } from "@/typings/business/vip";
 import type { VendorRecord } from "@/typings/business/vendor";
 
+export const PAYMENT_TYPE_OPTIONS: readonly PaymentType[] = ["支票", "匯款", "信用卡"] as const;
+
+export function isPaymentType(value: string): value is PaymentType {
+  return PAYMENT_TYPE_OPTIONS.includes(value as PaymentType);
+}
+
 export function createDefaultChequeForm(): ChequeFormState {
   return {
     vendor: "",
     vendorId: "",
+    type: "",
     chequeNumber: "",
     amount: null,
     postedAt: "",
@@ -39,7 +46,7 @@ export function createDefaultSalesOrderForm(): SalesOrderFormState {
     amount: null,
     soldAt: "",
     memo: "",
-    invoiceIds: []
+    invoiceNumber: ""
   };
 }
 
@@ -55,14 +62,16 @@ export function createDefaultContractForm(): ContractFormState {
 export function createDefaultChequeErrors(): ChequeFormErrors {
   return {
     vendor: "",
+    type: "",
     amount: ""
   };
 }
 
 export function createDefaultChequeListFilters(): ChequeListFilters {
   return {
+    type: "",
     chequeNumber: "",
-    depositedUntil: "",
+    postedUntil: "",
     hasPostedAt: "all",
     sortField: "",
     sortOrder: ""
@@ -80,8 +89,7 @@ export function createDefaultSalesOrderErrors(): SalesOrderFormErrors {
   return {
     vendor: "",
     salesOrderNumber: "",
-    amount: "",
-    invoiceIds: ""
+    amount: ""
   };
 }
 
@@ -96,10 +104,6 @@ export function filterVipVendors(vendors: VendorRecord[], contracts: ContractRec
   const contractVendorIds = new Set(contracts.map((contract) => contract.vendor));
 
   return vendors.filter((vendor) => vendor.isVip || contractVendorIds.has(vendor.id));
-}
-
-export function resolveVendorInvoices(invoices: InvoiceRecord[], vendorId: string) {
-  return invoices.filter((invoice) => invoice.vendor === vendorId);
 }
 
 export function resolveVendorCheques(cheques: ChequeRecord[], vendorId: string) {
@@ -192,19 +196,22 @@ export function filterAndSortCheques(cheques: ChequeRecord[], filters: ChequeLis
 
   const filtered = cheques.filter((cheque) => {
     const chequeNumber = (cheque.chequeNumber ?? "").toLowerCase();
-    const depositedAt = resolveDateValue(cheque.depositedAt);
     const postedAt = resolveDateValue(cheque.postedAt);
+
+    if (filters.type && cheque.type !== filters.type) {
+      return false;
+    }
 
     if (keyword && !chequeNumber.includes(keyword)) {
       return false;
     }
 
-    if (filters.depositedUntil) {
-      if (!depositedAt) {
+    if (filters.postedUntil) {
+      if (!postedAt) {
         return false;
       }
 
-      if (depositedAt > filters.depositedUntil) {
+      if (postedAt > filters.postedUntil) {
         return false;
       }
     }
@@ -300,7 +307,8 @@ export function validateChequeForm(form: ChequeFormState): ChequeFormErrors {
 
   return {
     vendor: form.vendorId.trim() ? "" : "廠商為必填",
-    amount: Number.isFinite(amount) && amount > 0 ? "" : "支票金額需大於 0"
+    type: isPaymentType(form.type) ? "" : "付款方式為必選",
+    amount: Number.isFinite(amount) && amount > 0 ? "" : "付款金額需大於 0"
   };
 }
 
@@ -310,8 +318,7 @@ export function validateSalesOrderForm(form: SalesOrderFormState): SalesOrderFor
   return {
     vendor: form.vendorId.trim() ? "" : "廠商為必填",
     salesOrderNumber: form.salesOrderNumber.trim() ? "" : "銷貨單號為必填",
-    amount: Number.isFinite(amount) ? "" : "銷貨金額為必填",
-    invoiceIds: ""
+    amount: Number.isFinite(amount) ? "" : "銷貨金額為必填"
   };
 }
 
@@ -338,12 +345,17 @@ export function hasContractErrors(errors: ContractFormErrors) {
 
 export function buildChequePayload(form: ChequeFormState): ChequePayload {
   const payload: ChequePayload = {
+    type: form.type as PaymentType,
     amount: form.amount ?? 0,
     vendor: form.vendorId
   };
 
-  if (form.chequeNumber.trim()) {
-    payload.chequeNumber = form.chequeNumber.trim();
+  if (form.type === "支票") {
+    if (form.chequeNumber.trim()) {
+      payload.chequeNumber = form.chequeNumber.trim();
+    }
+  } else {
+    payload.chequeNumber = "";
   }
 
   if (form.postedAt.trim()) {
@@ -380,8 +392,8 @@ export function buildSalesOrderPayload(form: SalesOrderFormState): SalesOrderPay
     payload.memo = form.memo.trim();
   }
 
-  if (form.invoiceIds.length) {
-    payload.invoices = form.invoiceIds;
+  if (form.invoiceNumber.trim()) {
+    payload.invoiceNumber = form.invoiceNumber.trim();
   }
 
   return payload;
@@ -398,8 +410,4 @@ export function buildContractPayload(form: ContractFormState): ContractPayload {
   }
 
   return payload;
-}
-
-export function formatInvoiceOptionLabel(invoice: InvoiceRecord) {
-  return invoice.invoiceNumber;
 }

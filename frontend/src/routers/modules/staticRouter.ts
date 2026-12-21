@@ -46,7 +46,7 @@ export const staticRouter: RouteRecordRaw[] = [
         name: "vip-cheque-create",
         component: () => import("@/views/vip-vendors/cheques/create.vue"),
         meta: {
-          title: "建立支票",
+          title: "建立付款",
           menu: false
         }
       },
@@ -55,7 +55,7 @@ export const staticRouter: RouteRecordRaw[] = [
         name: "vip-cheque-edit",
         component: () => import("@/views/vip-vendors/cheques/edit.vue"),
         meta: {
-          title: "編輯支票",
+          title: "編輯付款",
           menu: false
         }
       },

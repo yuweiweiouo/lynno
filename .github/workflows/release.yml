@@ -65,8 +65,9 @@ jobs:
       - name: Build release package
         shell: bash
         run: |
-          rm -rf output release.zip lynno.exe
+          rm -rf output release.zip lynno.exe pb_public
           make posix-windows-package
+          test -f pb_public/index.html
           test -f release.zip
 
       - name: Publish GitHub release

@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: cmd/go.mod
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run frontend tests
+        working-directory: frontend
+        run: npm run test -- --run
+
+      - name: Run frontend type check
+        working-directory: frontend
+        run: npm run type:check
+
+      - name: Run Go tests
+        run: make go-test
+
+      - name: Verify Windows release package build
+        shell: bash
+        run: |
+          rm -rf output release.zip lynno.exe pb_public
+          make posix-windows-package
+          test -f pb_public/index.html
+          test -f release.zip

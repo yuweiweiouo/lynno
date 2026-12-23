@@ -3,4 +3,5 @@ output/
 *.exe
 invoice-web/
 pb_data/
+pb_public/
 updates/

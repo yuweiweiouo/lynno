@@ -20,6 +20,17 @@ export const staticRouter: RouteRecordRaw[] = [
         component: () => import("@/views/vip-vendors/index.vue"),
         meta: {
           title: "VIP 合約廠商",
+          group: "應收",
+          menu: true
+        }
+      },
+      {
+        path: "reports/receivables",
+        name: "receivable-report",
+        component: () => import("@/views/reports/receivables.vue"),
+        meta: {
+          title: "應收統計報表",
+          group: "應收",
           menu: true
         }
       },
@@ -83,6 +94,7 @@ export const staticRouter: RouteRecordRaw[] = [
         component: () => import("@/views/invoices/index.vue"),
         meta: {
           title: "發票管理",
+          group: "應付",
           menu: true
         }
       },
@@ -109,7 +121,8 @@ export const staticRouter: RouteRecordRaw[] = [
         name: "payment-monthly-report",
         component: () => import("@/views/reports/payment-monthly.vue"),
         meta: {
-          title: "統計報表",
+          title: "應付統計報表",
+          group: "應付",
           menu: true
         }
       },

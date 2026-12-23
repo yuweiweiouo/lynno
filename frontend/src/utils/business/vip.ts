@@ -119,7 +119,7 @@ export function resolveDateValue(value?: string) {
 }
 
 export function resolveChequeAsOfDate(cheque: ChequeRecord) {
-  return resolveDateValue(cheque.postedAt) || resolveDateValue(cheque.depositedAt);
+  return resolveDateValue(cheque.postedAt);
 }
 
 export function filterChequesByAsOfDate(cheques: ChequeRecord[], asOfDate: string) {
@@ -165,6 +165,14 @@ export function resolveContractStatus(contract: ContractRecord, referenceDate: s
 
 function isContractEffective(contract: ContractRecord, referenceDate: string) {
   return resolveContractStatus(contract, referenceDate) === "active";
+}
+
+export function filterContractsByAsOfDate(contracts: ContractRecord[], asOfDate: string) {
+  if (!asOfDate) {
+    return contracts;
+  }
+
+  return contracts.filter((contract) => isContractEffective(contract, asOfDate));
 }
 
 function compareOptionalDate(a?: string, b?: string, order: "ascending" | "descending" = "ascending") {
@@ -279,17 +287,16 @@ export function resolveVendorSalesOrders(salesOrders: SalesOrderRecord[], vendor
 
 export function calculateVipBalance(
   contracts: ContractRecord[],
+  cheques: ChequeRecord[],
   salesOrders: SalesOrderRecord[],
   vendorId: string,
   asOfDate = ""
 ): VipBalanceSummary {
-  const scopedContracts = asOfDate
-    ? resolveVendorContracts(contracts, vendorId).filter((contract) => isContractEffective(contract, asOfDate))
-    : resolveVendorContracts(contracts, vendorId);
+  const scopedContracts = filterContractsByAsOfDate(resolveVendorContracts(contracts, vendorId), asOfDate);
   const contractTotal = scopedContracts.reduce((total, contract) => total + (contract.amount ?? 0), 0);
-  const scopedSalesOrders = asOfDate
-    ? filterSalesOrdersByAsOfDate(resolveVendorSalesOrders(salesOrders, vendorId), asOfDate)
-    : resolveVendorSalesOrders(salesOrders, vendorId);
+  const scopedCheques = filterChequesByAsOfDate(resolveVendorCheques(cheques, vendorId), asOfDate);
+  const paidTotal = scopedCheques.reduce((total, cheque) => total + (cheque.amount ?? 0), 0);
+  const scopedSalesOrders = filterSalesOrdersByAsOfDate(resolveVendorSalesOrders(salesOrders, vendorId), asOfDate);
   const salesTotal = scopedSalesOrders.reduce(
     (total, salesOrder) => total + (salesOrder.amount ?? 0),
     0
@@ -297,8 +304,9 @@ export function calculateVipBalance(
 
   return {
     contractTotal,
+    paidTotal,
     salesTotal,
-    balance: contractTotal - salesTotal
+    balance: paidTotal - salesTotal
   };
 }
 

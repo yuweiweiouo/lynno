@@ -123,6 +123,7 @@ export type SalesOrderListFilters = {
 
 export type VipBalanceSummary = {
   contractTotal: number;
+  paidTotal: number;
   salesTotal: number;
   balance: number;
 };

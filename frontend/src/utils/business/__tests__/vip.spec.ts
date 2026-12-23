@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ContractRecord, SalesOrderRecord } from "@/typings/business/vip";
+import type { ChequeRecord, ContractRecord, SalesOrderRecord } from "@/typings/business/vip";
 import type { VendorRecord } from "@/typings/business/vendor";
 import {
   buildContractPayload,
@@ -10,6 +10,7 @@ import {
   createDefaultChequeListFilters,
   createDefaultSalesOrderListFilters,
   filterChequesByAsOfDate,
+  filterContractsByAsOfDate,
   filterAndSortCheques,
   filterSalesOrdersByAsOfDate,
   filterSalesOrders,
@@ -63,6 +64,49 @@ const contracts: ContractRecord[] = [
   }
 ];
 
+const cheques: ChequeRecord[] = [
+  {
+    id: "c1",
+    type: "支票",
+    chequeNumber: "RA3044621",
+    amount: 150000,
+    depositedAt: "2024-11-30",
+    postedAt: "2024-12-03",
+    vendor: "v1",
+    created: "2024-11-01 00:00:00.000Z"
+  },
+  {
+    id: "c2",
+    type: "支票",
+    chequeNumber: "RA3044622",
+    amount: 150000,
+    depositedAt: "2025-04-30",
+    postedAt: "2025-05-02",
+    vendor: "v1",
+    created: "2024-11-01 00:00:00.000Z"
+  },
+  {
+    id: "c3",
+    type: "支票",
+    chequeNumber: "RA3044636",
+    amount: 150000,
+    depositedAt: "2025-08-31",
+    postedAt: "2025-09-12",
+    vendor: "v1",
+    created: "2024-11-01 00:00:00.000Z"
+  },
+  {
+    id: "c4",
+    type: "支票",
+    chequeNumber: "RA3044637",
+    amount: 150000,
+    depositedAt: "2026-02-28",
+    postedAt: "2026-03-03",
+    vendor: "v1",
+    created: "2024-11-01 00:00:00.000Z"
+  }
+];
+
 describe("vip utils", () => {
   it("filters VIP vendors", () => {
     expect(filterVipVendors(vendors, contracts).map((vendor) => vendor.id)).toEqual(["v1", "v2"]);
@@ -72,18 +116,23 @@ describe("vip utils", () => {
     expect(resolveVendorSalesOrders(salesOrders, "v1").map((record) => record.id)).toEqual(["s1"]);
   });
 
-  it("calculates VIP balance", () => {
+  it("calculates VIP balance using payments as of the selected date", () => {
     expect(
       calculateVipBalance(
-        contracts,
-        salesOrders,
+        [{ id: "ct-600k", amount: 600000, vendor: "v1", startedAt: "2024-11-01", created: "2024-11-01" }],
+        cheques,
+        [
+          { id: "so-1", salesOrderNumber: "BM-1", amount: 270344, soldAt: "2025-11-03", vendor: "v1", created: "2025-11-03" },
+          { id: "so-2", salesOrderNumber: "BM-2", amount: 218080, soldAt: "2026-02-02", vendor: "v1", created: "2026-02-02" }
+        ],
         "v1",
-        "2026-04-15"
+        "2025-12-31"
       )
     ).toEqual({
-      contractTotal: 80,
-      salesTotal: 30,
-      balance: 50
+      contractTotal: 600000,
+      paidTotal: 450000,
+      salesTotal: 270344,
+      balance: 179656
     });
   });
 
@@ -101,6 +150,16 @@ describe("vip utils", () => {
         ],
         [
           {
+            id: "p3",
+            type: "匯款",
+            amount: 80,
+            postedAt: "2026-04-16 00:00:00.000Z",
+            vendor: "v1",
+            created: "2026-04-01 00:00:00.000Z"
+          }
+        ],
+        [
+          {
             id: "s3",
             salesOrderNumber: "SO-003",
             amount: 40,
@@ -113,9 +172,15 @@ describe("vip utils", () => {
       )
     ).toEqual({
       contractTotal: 100,
+      paidTotal: 80,
       salesTotal: 40,
-      balance: 60
+      balance: 40
     });
+  });
+
+  it("filters contracts by as-of date", () => {
+    expect(filterContractsByAsOfDate(contracts, "2026-04-15").map((record) => record.id)).toEqual(["ct1"]);
+    expect(filterContractsByAsOfDate(contracts, "").map((record) => record.id)).toEqual(["ct1", "ct2"]);
   });
 
   it("builds payloads with trimmed values", () => {
@@ -344,7 +409,7 @@ describe("vip utils", () => {
         ],
         "2026-04-10"
       ).map((record) => record.id)
-    ).toEqual(["c1", "c3"]);
+    ).toEqual(["c1"]);
 
     expect(
       filterSalesOrdersByAsOfDate(

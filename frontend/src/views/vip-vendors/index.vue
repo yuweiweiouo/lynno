@@ -39,6 +39,9 @@
               placeholder="不限制日期"
               class="vip-vendors-page__as-of-picker"
             />
+            <span class="vip-vendors-page__top-filter-hint">
+              {{ asOfDate ? `上方總額與下方列表皆統計至 ${asOfDate}` : "目前顯示全部累計" }}
+            </span>
           </div>
         </div>
       </el-form>
@@ -50,17 +53,31 @@
       <div class="vip-vendors-page__summary-grid">
         <div class="card content-box vip-vendors-page__summary-card">
           <span class="vip-vendors-page__summary-label">目前餘額</span>
-          <strong class="vip-vendors-page__summary-value">{{ formatCurrency(balanceSummary.balance) }}</strong>
+          <strong
+            class="vip-vendors-page__summary-value"
+            :class="{ 'vip-vendors-page__summary-value--danger': balanceSummary.balance < 0 }"
+          >
+            {{ formatCurrency(balanceSummary.balance) }}
+          </strong>
+          <span class="vip-vendors-page__summary-hint">付款總額 - 銷貨單總額</span>
         </div>
 
         <div class="card content-box vip-vendors-page__summary-card">
-          <span class="vip-vendors-page__summary-label">合約總額</span>
-          <strong class="vip-vendors-page__summary-value">{{ formatCurrency(balanceSummary.contractTotal) }}</strong>
+          <span class="vip-vendors-page__summary-label">付款總額</span>
+          <strong class="vip-vendors-page__summary-value">{{ formatCurrency(balanceSummary.paidTotal) }}</strong>
+          <span class="vip-vendors-page__summary-hint">{{ asOfDate ? `截至 ${asOfDate}（入帳日）` : "全部付款累計" }}</span>
         </div>
 
         <div class="card content-box vip-vendors-page__summary-card">
           <span class="vip-vendors-page__summary-label">銷貨單總額</span>
           <strong class="vip-vendors-page__summary-value">{{ formatCurrency(balanceSummary.salesTotal) }}</strong>
+          <span class="vip-vendors-page__summary-hint">{{ asOfDate ? `截至 ${asOfDate}（銷貨日）` : "全部銷貨累計" }}</span>
+        </div>
+
+        <div class="card content-box vip-vendors-page__summary-card">
+          <span class="vip-vendors-page__summary-label">合約總額</span>
+          <strong class="vip-vendors-page__summary-value">{{ formatCurrency(balanceSummary.contractTotal) }}</strong>
+          <span class="vip-vendors-page__summary-hint">{{ asOfDate ? `截至 ${asOfDate} 生效合約（參考）` : "全部簽約金額（參考）" }}</span>
         </div>
       </div>
 
@@ -93,6 +110,11 @@
 
         <el-tabs v-model="activeTabName" class="vip-vendors-page__tabs">
           <el-tab-pane label="合約列表" name="contracts">
+            <div class="vip-vendors-page__list-subtotal">
+              目前列表共 <strong>{{ scopedVendorContracts.length }}</strong> 筆，合約金額合計：
+              <strong>{{ formatCurrency(filteredContractTotal) }}</strong>
+            </div>
+
             <el-table
               ref="contractTableRef"
               :data="scopedVendorContracts"
@@ -163,6 +185,11 @@
                   </div>
                 </div>
               </el-form>
+            </div>
+
+            <div class="vip-vendors-page__list-subtotal">
+              目前篩選共 <strong>{{ filteredCheques.length }}</strong> 筆，付款金額合計：
+              <strong>{{ formatCurrency(filteredChequeTotal) }}</strong>
             </div>
 
             <el-table
@@ -240,6 +267,11 @@
               </el-form>
             </div>
 
+            <div class="vip-vendors-page__list-subtotal">
+              目前篩選共 <strong>{{ filteredSalesOrders.length }}</strong> 筆，銷貨金額合計：
+              <strong>{{ formatCurrency(filteredSalesOrderTotal) }}</strong>
+            </div>
+
             <el-table
               ref="salesOrderTableRef"
               :data="filteredSalesOrders"
@@ -307,6 +339,7 @@ import {
   createDefaultChequeListFilters,
   createDefaultSalesOrderListFilters,
   filterChequesByAsOfDate,
+  filterContractsByAsOfDate,
   filterAndSortCheques,
   filterSalesOrdersByAsOfDate,
   filterSalesOrders,
@@ -467,23 +500,33 @@ const vipVendors = computed(() => filterVipVendors(vendors.value, contracts.valu
 const selectedVendor = computed(() => vipVendors.value.find((vendor) => vendor.id === selectedVendorId.value) ?? null);
 const scopedVendorContracts = computed(() => {
   const records = selectedVendorId.value ? resolveVendorContracts(contracts.value, selectedVendorId.value) : [];
+  const asOfFiltered = filterContractsByAsOfDate(records, asOfDate.value);
 
-  return [...records].sort((left, right) => {
+  return [...asOfFiltered].sort((left, right) => {
     const leftDate = left.startedAt || left.created;
     const rightDate = right.startedAt || right.created;
     return rightDate.localeCompare(leftDate);
   });
 });
+const filteredContractTotal = computed(() =>
+  scopedVendorContracts.value.reduce((total, contract) => total + (contract.amount ?? 0), 0)
+);
 const scopedVendorCheques = computed(() => {
   const records = selectedVendorId.value ? resolveVendorCheques(cheques.value, selectedVendorId.value) : [];
   return filterChequesByAsOfDate(records, asOfDate.value);
 });
 const filteredCheques = computed(() => filterAndSortCheques(scopedVendorCheques.value, chequeFilters.value));
+const filteredChequeTotal = computed(() =>
+  filteredCheques.value.reduce((total, cheque) => total + (cheque.amount ?? 0), 0)
+);
 const scopedVendorSalesOrders = computed(() => {
   const records = selectedVendorId.value ? resolveVendorSalesOrders(salesOrders.value, selectedVendorId.value) : [];
   return filterSalesOrdersByAsOfDate(records, asOfDate.value);
 });
 const filteredSalesOrders = computed(() => filterSalesOrders(scopedVendorSalesOrders.value, salesOrderFilters.value));
+const filteredSalesOrderTotal = computed(() =>
+  filteredSalesOrders.value.reduce((total, salesOrder) => total + (salesOrder.amount ?? 0), 0)
+);
 const postedAtStatusOptions = [
   { label: "全部", value: "all" },
   { label: "未入帳", value: "no" },
@@ -493,12 +536,13 @@ const balanceSummary = computed(() => {
   if (!selectedVendorId.value) {
     return {
       contractTotal: 0,
+      paidTotal: 0,
       salesTotal: 0,
       balance: 0
     };
   }
 
-  return calculateVipBalance(contracts.value, salesOrders.value, selectedVendorId.value, asOfDate.value);
+  return calculateVipBalance(contracts.value, cheques.value, salesOrders.value, selectedVendorId.value, asOfDate.value);
 });
 
 function clearContractSelection(): void {
@@ -751,8 +795,7 @@ watch(activeTabName, () => {
 });
 
 watch(asOfDate, () => {
-  clearChequeSelection();
-  clearSalesOrderSelection();
+  clearAllSelections();
 });
 
 onMounted(() => loadData({ resetFilters: !hasPersistedState }));
@@ -820,6 +863,27 @@ onMounted(() => loadData({ resetFilters: !hasPersistedState }));
 .vip-vendors-page__summary-value {
   font-size: 28px;
   line-height: 1.2;
+}
+
+.vip-vendors-page__summary-value--danger {
+  color: var(--el-color-danger, #f56c6c);
+}
+
+.vip-vendors-page__summary-hint {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
+.vip-vendors-page__top-filter-hint {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.vip-vendors-page__list-subtotal {
+  margin-bottom: 12px;
+  color: var(--el-text-color-regular);
+  font-size: 13px;
 }
 
 .vip-vendors-page__top-filter-item--vendor {
